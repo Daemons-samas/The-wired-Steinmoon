@@ -246,6 +246,12 @@
       margin-bottom: 12px;
     }
 
+    .giscus-wrap {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed #66667d;
+    }
+
     @media (max-width: 720px) {
       .sidebar {
         max-width: 100%;
@@ -304,6 +310,10 @@
         <div id="readerContent">
           <p class="sub">Seleccioná una entrada de la lista para leer su contenido.</p>
         </div>
+
+        <div id="giscusSection" class="giscus-wrap" style="display:none;">
+          <div id="giscusContainer"></div>
+        </div>
       </section>
     </div>
   </div>
@@ -357,6 +367,40 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function renderGiscusForPost(post) {
+      const section = document.getElementById('giscusSection');
+      const container = document.getElementById('giscusContainer');
+      if (!section || !container) return;
+
+      if (!post) {
+        section.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      section.style.display = 'block';
+      container.innerHTML = '';
+
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo', 'Daemons-samas/The-wired-Steinmoon');
+      script.setAttribute('data-repo-id', 'R_kgDOWKb-5Q');
+      script.setAttribute('data-category', 'General');
+      script.setAttribute('data-category-id', 'DIC_kwDOWKb-5c4DM6Qb');
+      script.setAttribute('data-mapping', 'specific');
+      script.setAttribute('data-term', 'blog-' + String(post.id));
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'bottom');
+      script.setAttribute('data-theme', 'transparent_dark');
+      script.setAttribute('data-lang', 'es');
+      script.setAttribute('crossorigin', 'anonymous');
+      script.async = true;
+
+      container.appendChild(script);
     }
 
     function normalizeCategory(rawCat, index) {
@@ -422,6 +466,7 @@
         currentId = null;
         document.getElementById('readerCounter').textContent = 'Sin entradas en esta sección';
         document.getElementById('readerContent').innerHTML = '<p class="sub">No hay entradas guardadas en esta sección.</p>';
+        renderGiscusForPost(null);
       }
     }
 
@@ -493,6 +538,7 @@
         </div>
       `;
 
+      renderGiscusForPost(post);
       renderList();
     }
 
