@@ -1349,7 +1349,7 @@ no me fijaba en estos detalles.`
       return c;
     }
 
-  let currentTrackIdx = 0;
+    let currentTrackIdx = 0;
     let isPlaying = false;
     let audioCtx = null;
     let synthInterval = null;
@@ -1588,11 +1588,6 @@ no me fijaba en estos detalles.`
       selectTrack((currentTrackIdx - 1 + tracks.length) % tracks.length, isPlaying);
     }
 
-    function prevTrack() {
-      if (!tracks.length) return;
-      selectTrack((currentTrackIdx - 1 + tracks.length) % tracks.length, isPlaying);
-    }
-
     function renderPoemButtons() {
       const container = document.getElementById('poemButtonsContainer');
       if (!container) return;
@@ -1638,36 +1633,96 @@ no me fijaba en estos detalles.`
       document.getElementById('escarabajos').scrollIntoView({ behavior: 'smooth' });
     }
 
+    // --- SUPABASE GUESTBOOK ---
+    const SUPABASE_URL = 'https://qsktjcobpkorxcbywlrl.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_roKVGoBT16rhMDv8DvsVBg_HCqYM1Vg';
     const GB_KEY = 'steinmoon_guestbook_v1';
-    const defaultEntries = [
-      {
-        alias: 'Lain_Iwakura',
-        mood: 'Present day, present time',
-        message: 'Excelente rincón en la Wired, Stein. Ese socket LGA775 todavía tiene alma.',
-        date: '04/12/2026 03:14'
-      },
-      {
-        alias: 'El_Pollo_TV7',
-        mood: 'Viendo Okupas',
-        message: 'Aguante Spinetta y los escarabajos de Santa Fe.',
-        date: '05/12/2026 22:40'
+
+    function formatCommentDate(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(d.getTime())) return '';
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function normalizeDbRow(row) {
+      return {
+        alias: row.author ?? row.alias ?? 'Anónimo',
+        mood: row.mood ?? '',
+        message: row.message ?? '',
+        date: row.date || formatCommentDate(row.created_at)
+      };
+    }
+
+    async function fetchSupabaseComments() {
+      const url = `${SUPABASE_URL}/rest/v1/comments?select=id,author,mood,message,created_at&order=created_at.desc&limit=50`;
+      const res = await fetch(url, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
-    ];
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows.map(normalizeDbRow) : [];
+    }
+
+    async function postSupabaseComment(payload) {
+      const url = `${SUPABASE_URL}/rest/v1/comments`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      const inserted = await res.json();
+      return Array.isArray(inserted) && inserted[0] ? normalizeDbRow(inserted[0]) : normalizeDbRow(payload);
+    }
+
     function loadGuestbook() {
-      let entries = [];
+      let cached = [];
       try {
         const raw = localStorage.getItem(GB_KEY);
-        entries = raw ? JSON.parse(raw) : defaultEntries;
-      } catch (e) {
-        entries = defaultEntries;
+        if (raw) cached = JSON.parse(raw);
+      } catch (e) {}
+
+      if (cached.length) {
+        renderGuestbook(cached);
       }
-      renderGuestbook(entries);
+
+      fetchSupabaseComments()
+        .then((entries) => {
+          renderGuestbook(entries);
+          try {
+            localStorage.setItem(GB_KEY, JSON.stringify(entries));
+          } catch (e) {}
+        })
+        .catch((err) => {
+          console.warn('No se pudieron cargar comentarios desde Supabase:', err);
+          if (!cached.length) {
+            renderGuestbook([]);
+          }
+        });
     }
 
     function renderGuestbook(entries) {
       const list = document.getElementById('guestbookEntries');
       document.getElementById('gbCount').textContent = entries.length;
       list.innerHTML = '';
+
+      if (!entries.length) {
+        list.innerHTML = `<div class="text-xs text-[#8a8a99] italic">Todavía no hay firmas en la Wired. ¡Dejá la primera!</div>`;
+        return;
+      }
 
       entries.forEach((entry) => {
         const item = document.createElement('div');
@@ -1684,31 +1739,47 @@ no me fijaba en estos detalles.`
       });
     }
 
-    document.getElementById('guestbookForm').addEventListener('submit', (e) => {
+    document.getElementById('guestbookForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const alias = document.getElementById('gbAlias').value.trim();
-      const mood = document.getElementById('gbMood').value.trim();
-      const message = document.getElementById('gbMessage').value.trim();
+      const aliasInput = document.getElementById('gbAlias');
+      const moodInput = document.getElementById('gbMood');
+      const messageInput = document.getElementById('gbMessage');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      const alias = aliasInput.value.trim().slice(0, 28);
+      const mood = moodInput.value.trim().slice(0, 32);
+      const message = messageInput.value.trim().slice(0, 240);
       if (!alias || !message) return;
 
-      const now = new Date();
-      const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (submitBtn) submitBtn.disabled = true;
 
-      let entries = [];
       try {
-        const raw = localStorage.getItem(GB_KEY);
-        entries = raw ? JSON.parse(raw) : [...defaultEntries];
+        await postSupabaseComment({
+          author: alias,
+          mood: mood,
+          message: message
+        });
+
+        const updated = await fetchSupabaseComments();
+        renderGuestbook(updated);
+        try {
+          localStorage.setItem(GB_KEY, JSON.stringify(updated));
+        } catch (err) {}
+
+        e.target.reset();
       } catch (err) {
-        entries = [...defaultEntries];
+        console.error('Error al publicar comentario en Supabase:', err);
+        const modal = document.getElementById('retroModal');
+        document.getElementById('modalTitle').textContent = 'WIRED_ERR // FALLO AL GUARDAR';
+        document.getElementById('modalBody').innerHTML = `
+          <p class="text-[#ff4d67]">No se pudo guardar el comentario en la base de datos.</p>
+          <p class="text-xs text-[#8a8a99]">Revisá que la tabla <code>comments</code> exista y tenga las políticas RLS activas en Supabase.</p>
+        `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
-
-      entries.unshift({ alias, mood, message, date: dateStr });
-      try {
-        localStorage.setItem(GB_KEY, JSON.stringify(entries));
-      } catch (err) {}
-
-      renderGuestbook(entries);
-      e.target.reset();
     });
 
     function cycleMood(ev) {
