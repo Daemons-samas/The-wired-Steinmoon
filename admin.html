@@ -115,6 +115,36 @@
       border-color: var(--crimson-bright);
     }
   </style>
+  <script>
+    (function hydrateFromBackup() {
+      const KEYS = [
+        'steinmoon_site_config_v1',
+        'steinmoon_tracks_v1',
+        'steinmoon_banners_v1',
+        'steinmoon_poems_v1',
+        'steinmoon_blogs_v1'
+      ];
+
+      const missing = KEYS.some(k => !localStorage.getItem(k));
+      if (!missing) return;
+
+      try {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', './backup_steinmoon.json', false);
+        xhr.send(null);
+        if (xhr.status === 200 || xhr.status === 0) {
+          const data = JSON.parse(xhr.responseText);
+          KEYS.forEach(k => {
+            if (!localStorage.getItem(k) && data[k] !== undefined && data[k] !== null) {
+              localStorage.setItem(k, JSON.stringify(data[k]));
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('No se pudo cargar backup_steinmoon.json:', err);
+      }
+    })();
+  </script>
 </head>
 <body class="p-3 sm:p-5">
 
@@ -134,10 +164,7 @@
       </div>
       <p id="loginError" class="text-xs text-[#ff1e3c] hidden">✖ Clave incorrecta. Acceso denegado.</p>
       <div class="flex items-center justify-between pt-1">
-        <div class="flex gap-3">
-          <a href="index.html" class="text-xs text-[#ff6b81] hover:text-white underline">← Volver a Index.html</a>
-          <a href="index.html" class="text-xs text-[#8a8a99] hover:text-white underline">Index.html</a>
-        </div>
+        <a href="index.html" class="text-xs text-[#ff6b81] hover:text-white underline">← Volver a index.html</a>
         <button type="submit" class="win98-btn font-bold text-[#ff4d67]">Entrar al panel</button>
       </div>
     </form>
@@ -152,8 +179,8 @@
         <span class="text-sm font-bold">PANEL DE CONTROL // <span class="text-[#ff1e3c]">STEINMOON</span></span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a href="index.html" class="win98-btn font-bold text-[#ff6b81]">👁️ Ver Index.html</a>
-        <button onclick="exportBackup()" class="win98-btn">💾 Exportar JSON</button>
+        <a href="index.html" class="win98-btn font-bold text-[#ff6b81]">👁️ Ver index.html</a>
+        <button onclick="exportBackup()" class="win98-btn">💾 Exportar backup_steinmoon.json</button>
         <label class="win98-btn cursor-pointer">
           📂 Importar JSON
           <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
@@ -173,6 +200,7 @@
         <button id="atab-specs" onclick="switchAdminTab('specs')" class="admin-tab">🖥️ Taller &amp; Specs</button>
         <button id="atab-banners" onclick="switchAdminTab('banners')" class="admin-tab">🎞️ Colección de Banners</button>
         <button id="atab-poems" onclick="switchAdminTab('poems')" class="admin-tab">🪲 Archivo Literario</button>
+        <button id="atab-blogs" onclick="switchAdminTab('blogs')" class="admin-tab">📝 Blogs</button>
       </div>
 
       <div class="p-4 space-y-4">
@@ -186,7 +214,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs text-[#ff6b81] font-bold mb-1">MOOD ACTUAL (AL ENTRAR A LA PÁGINA):</label>
-              <input type="text" id="cfgCurrentMood" class="wired-input" placeholder="Ej. Comiendo milanesa de soja 🍽️" />
+              <input type="text" id="cfgCurrentMood" class="wired-input" placeholder="Ej. Soldando capacitores ⚡" />
             </div>
             <div>
               <label class="block text-xs text-[#ff6b81] font-bold mb-1">LISTA DE MOODS (UNO POR LÍNEA AL TOCAR [CAMBIAR]):</label>
@@ -298,38 +326,96 @@
           <button onclick="savePoemsList()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Archivo Literario</button>
         </section>
 
+        <!-- 7. GESTIÓN DE BLOGS -->
+        <section id="apanel-blogs" class="hidden space-y-4">
+          <div id="caja-blogs" class="bg-[#0d0d13] border border-[#38384a] p-4 rounded text-[#e4e4ec]">
+            <div class="bg-[#2b060e] border-b border-[#b3001b] px-3 py-2 -mx-4 -mt-4 mb-4 font-bold text-[#ff8fa0] flex justify-between items-center">
+              <span>📝 Gestión de Blogs (SpaceHey / Nuevas entradas)</span>
+              <span id="adminBlogCount" class="text-xs text-[#38ff7a]">0 entradas</span>
+            </div>
+
+            <form id="blogAdminForm" onsubmit="saveBlogEntry(event)" class="grid gap-3">
+              <input type="hidden" id="blogEditId" value="" />
+
+              <div>
+                <label for="blogTitleInput" class="block text-xs text-[#b8b8cc] mb-1">
+                  Nombre / Título del blog *
+                </label>
+                <input
+                  type="text"
+                  id="blogTitleInput"
+                  required
+                  placeholder="Ej: Inventio Fortunata: los misterios del viejo Ártico"
+                  class="wired-input"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="blogCategorySelect" class="block text-xs text-[#b8b8cc] mb-1">
+                    Sección / Categoría *
+                  </label>
+                  <select id="blogCategorySelect" class="wired-select">
+                    <option value="Personal">Personal</option>
+                    <option value="Cine y TV">Cine y TV</option>
+                    <option value="Casos Raros">Casos Raros</option>
+                    <option value="Datos sin indexar">Datos sin indexar</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="blogDateInput" class="block text-xs text-[#b8b8cc] mb-1">
+                    Fecha
+                  </label>
+                  <input
+                    type="text"
+                    id="blogDateInput"
+                    placeholder="Ej: 2026-12-07 o 07/12/2026"
+                    class="wired-input"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="blogHtmlInput" class="block text-xs text-[#b8b8cc] mb-1">
+                  Contenido HTML (pegá el HTML de tu post o el archivo .html de SpaceHey) *
+                </label>
+                <textarea
+                  id="blogHtmlInput"
+                  rows="10"
+                  required
+                  placeholder="<p>Pegá acá el HTML del post o el código de la página guardada de SpaceHey...</p>"
+                  class="wired-textarea leading-relaxed"
+                ></textarea>
+                <div class="text-[11px] text-[#9a9ab0] mt-1">
+                  Tip: si pegás el HTML completo de una entrada de SpaceHey, se extrae automáticamente <code>div.content</code> y se limpian etiquetas <code>&lt;style&gt;</code> y <code>&lt;script&gt;</code>.
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 items-center">
+                <button type="submit" id="blogSubmitBtn" class="win98-btn font-bold text-[#38ff7a]">
+                  Guardar blog
+                </button>
+                <button type="button" onclick="resetBlogForm()" class="win98-btn">
+                  Limpiar / Cancelar edición
+                </button>
+                <span id="blogAdminStatus" class="text-xs text-[#38ff7a]"></span>
+              </div>
+            </form>
+
+            <div class="mt-4 border-t border-dashed border-[#444458] pt-3">
+              <div class="text-xs font-bold text-[#ff8fa0] mb-2">
+                Entradas guardadas
+              </div>
+              <div id="adminBlogList" class="max-h-80 overflow-y-auto grid gap-1.5"></div>
+            </div>
+          </div>
+        </section>
+
       </div>
     </div>
   </div>
-<script>
-(function hydrateFromBackup() {
-  const KEYS = [
-    'steinmoon_site_config_v1',
-    'steinmoon_tracks_v1',
-    'steinmoon_banners_v1',
-    'steinmoon_blogs_v1'
-  ];
 
-  const missing = KEYS.some(k => !localStorage.getItem(k));
-  if (!missing) return;
-
-  try {
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', './backup_steinmoon.json', false);
-    xhr.send(null);
-    if (xhr.status === 200 || xhr.status === 0) {
-      const data = JSON.parse(xhr.responseText);
-      KEYS.forEach(k => {
-        if (!localStorage.getItem(k) && data[k] !== undefined && data[k] !== null) {
-          localStorage.setItem(k, JSON.stringify(data[k]));
-        }
-      });
-    }
-  } catch (err) {
-    console.warn('No se pudo cargar backup_steinmoon.json:', err);
-  }
-})();
-</script>
   <script>
     const ADMIN_PASS = 'wired2026';
 
@@ -337,8 +423,11 @@
       cfg: 'steinmoon_site_config_v1',
       tracks: 'steinmoon_tracks_v1',
       banners: 'steinmoon_banners_v1',
-      poems: 'steinmoon_poems_v1'
+      poems: 'steinmoon_poems_v1',
+      blogs: 'steinmoon_blogs_v1'
     };
+
+    const BLOG_SECTIONS = ['Personal', 'Cine y TV', 'Casos Raros', 'Datos sin indexar'];
 
     const DEFAULTS = {
       cfg: {
@@ -384,7 +473,8 @@
         { title: 'I. Taxonomía de la Quitina', date: 'Santa Fe — Otoño', text: 'Bajo la corteza húmeda del lapacho\nduerme el coleóptero como un diodo antiguo:\nblindaje de obsidiana y cobre,\nantenas que miden la frecuencia del rocío.\n\nNo pide permiso al reloj ni al imperio;\nsolo mastica la madera muerta\ny guarda en su tórax la geometría exacta\nde todo lo que sobrevive al incendio.' },
         { title: 'II. Estaño y Nervio', date: '02:47 AM // Banco de Trabajo', text: 'El cautín humea resina de pino\nsobre las pistas verdes de una placa G41.\nUn capacitor hinchado es un corazón cansado\nque todavía recuerda el pulso de 2009.\n\nSoldar es suturar la memoria de las máquinas:\ndarles otra noche de fósforo blanco\nantes de que el silencio las vuelva polvo.' },
         { title: 'III. Carta desde la Wired', date: 'Frecuencia Fantasma', text: 'Nos dijeron que el cuerpo era el límite,\npero la noche tiene cables que cruzan el río\ny monitores donde la estática respira.\n\nSi lees esto en una pantalla cansada,\nya formás parte del mismo circuito.' }
-      ]
+      ],
+      blogs: []
     };
 
     let stateCfg = null;
@@ -467,7 +557,7 @@
     }
 
     function switchAdminTab(tab) {
-      ['general', 'blurbs', 'music', 'specs', 'banners', 'poems'].forEach((t) => {
+      ['general', 'blurbs', 'music', 'specs', 'banners', 'poems', 'blogs'].forEach((t) => {
         document.getElementById(`apanel-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`atab-${t}`).classList.toggle('active', t === tab);
       });
@@ -489,6 +579,7 @@
       renderSpecsEditor();
       renderBannersEditor();
       renderPoemsEditor();
+      renderAdminBlogList();
     }
 
     function saveGeneralConfig() {
@@ -700,19 +791,20 @@
 
     function exportBackup() {
       const payload = {
-        cfg: readJson(KEYS.cfg, DEFAULTS.cfg),
-        tracks: readJson(KEYS.tracks, DEFAULTS.tracks),
-        banners: readJson(KEYS.banners, DEFAULTS.banners),
-        poems: readJson(KEYS.poems, DEFAULTS.poems)
+        [KEYS.cfg]: readJson(KEYS.cfg, DEFAULTS.cfg),
+        [KEYS.tracks]: readJson(KEYS.tracks, DEFAULTS.tracks),
+        [KEYS.banners]: readJson(KEYS.banners, DEFAULTS.banners),
+        [KEYS.poems]: readJson(KEYS.poems, DEFAULTS.poems),
+        [KEYS.blogs]: readJson(KEYS.blogs, DEFAULTS.blogs)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'steinmoon-wired-backup.json';
+      a.download = 'backup_steinmoon.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Respaldo JSON descargado.');
+      showToast('Respaldo backup_steinmoon.json descargado.');
     }
 
     function importBackup(event) {
@@ -722,10 +814,18 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (data.cfg) saveJson(KEYS.cfg, data.cfg);
-          if (Array.isArray(data.tracks)) saveJson(KEYS.tracks, data.tracks);
-          if (Array.isArray(data.banners)) saveJson(KEYS.banners, data.banners);
-          if (Array.isArray(data.poems)) saveJson(KEYS.poems, data.poems);
+          const cfgData = data[KEYS.cfg] || data.cfg;
+          const tracksData = data[KEYS.tracks] || data.tracks;
+          const bannersData = data[KEYS.banners] || data.banners;
+          const poemsData = data[KEYS.poems] || data.poems;
+          const blogsData = data[KEYS.blogs] || data.blogs;
+
+          if (cfgData) saveJson(KEYS.cfg, cfgData);
+          if (Array.isArray(tracksData)) saveJson(KEYS.tracks, tracksData);
+          if (Array.isArray(bannersData)) saveJson(KEYS.banners, bannersData);
+          if (Array.isArray(poemsData)) saveJson(KEYS.poems, poemsData);
+          if (Array.isArray(blogsData)) saveJson(KEYS.blogs, blogsData);
+
           initEditors();
           showToast('JSON importado y guardado.');
         } catch (err) {
@@ -745,111 +845,7 @@
       showToast('Valores originales restaurados.');
     }
 
-    if (sessionStorage.getItem('wired_admin_auth') === '1') {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('adminPanel').classList.remove('hidden');
-      initEditors();
-    }
-  </script>
-  <section id="caja-blogs" style="background:#0d0d13; border:1px solid #38384a; padding:14px; margin:16px 0; color:#e4e4ec; font-family:'Courier New', Courier, monospace;">
-  <div style="background:#2b060e; border-bottom:1px solid #b3001b; padding:6px 10px; margin:-14px -14px 14px -14px; font-weight:bold; color:#ff8fa0; display:flex; justify-content:space-between; align-items:center;">
-    <span>📝 Gestión de Blogs (SpaceHey / Nuevas entradas)</span>
-    <span id="adminBlogCount" style="font-size:12px; color:#38ff7a;">0 entradas</span>
-  </div>
-
-  <form id="blogAdminForm" onsubmit="saveBlogEntry(event)" style="display:grid; gap:10px;">
-    <input type="hidden" id="blogEditId" value="" />
-
-    <div>
-      <label for="blogTitleInput" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
-        Nombre / Título del blog *
-      </label>
-      <input
-        type="text"
-        id="blogTitleInput"
-        required
-        placeholder="Ej: Inventio Fortunata: los misterios del viejo Ártico"
-        style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 9px; font-family:inherit;"
-      />
-    </div>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
-      <div>
-        <label for="blogCategorySelect" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
-          Sección / Categoría *
-        </label>
-        <select
-          id="blogCategorySelect"
-          style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 9px; font-family:inherit;"
-        >
-          <option value="Personal">Personal</option>
-          <option value="Cine y TV">Cine y TV</option>
-          <option value="Casos Raros">Casos Raros</option>
-          <option value="Datos sin indexar">Datos sin indexar</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="blogDateInput" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
-          Fecha
-        </label>
-        <input
-          type="text"
-          id="blogDateInput"
-          placeholder="Ej: 2026-11-28 o 07/12/2026"
-          style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 9px; font-family:inherit;"
-        />
-      </div>
-    </div>
-
-    <div>
-      <label for="blogHtmlInput" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
-        Contenido HTML (pegá el HTML de tu post o el archivo .html de SpaceHey) *
-      </label>
-      <textarea
-        id="blogHtmlInput"
-        rows="10"
-        required
-        placeholder="<p>Pegá acá el HTML del post o el código de la página guardada de SpaceHey...</p>"
-        style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:8px 10px; font-family:inherit; font-size:12.5px; line-height:1.5;"
-      ></textarea>
-      <div style="font-size:11px; color:#9a9ab0; margin-top:4px;">
-        Tip: si pegás el HTML completo de una entrada de SpaceHey, se extrae automáticamente <code>div.content</code> y se limpian etiquetas <code>&lt;style&gt;</code> y <code>&lt;script&gt;</code>.
-      </div>
-    </div>
-
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-      <button type="submit" id="blogSubmitBtn" style="background:#3a0712; color:#fff; border:1px solid #ff3b56; padding:7px 14px; cursor:pointer; font-family:inherit; font-weight:bold;">
-        Guardar blog
-      </button>
-      <button type="button" onclick="resetBlogForm()" style="background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 12px; cursor:pointer; font-family:inherit;">
-        Limpiar / Cancelar edición
-      </button>
-      <span id="blogAdminStatus" style="font-size:12px; color:#38ff7a;"></span>
-    </div>
-  </form>
-
-  <div style="margin-top:18px; border-top:1px dashed #444458; padding-top:12px;">
-    <div style="font-size:13px; font-weight:bold; color:#ff8fa0; margin-bottom:8px;">
-      Entradas guardadas
-    </div>
-    <div id="adminBlogList" style="max-height:320px; overflow-y:auto; display:grid; gap:6px;"></div>
-  </div>
-</section>
-
-<script>
-  (function () {
-    const BLOG_STORAGE_KEY = 'steinmoon_blogs_v1';
-    const BLOG_SECTIONS = ['Personal', 'Cine y TV', 'Casos Raros', 'Datos sin indexar'];
-
-    function escHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
+    /* --- GESTIÓN DE BLOGS --- */
     function slugifyBlogId(title) {
       const base = String(title || 'entrada')
         .toLowerCase()
@@ -891,17 +887,11 @@
     }
 
     function readStoredBlogs() {
-      try {
-        const raw = localStorage.getItem(BLOG_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      return readJson(KEYS.blogs, []);
     }
 
     function writeStoredBlogs(list) {
-      localStorage.setItem(BLOG_STORAGE_KEY, JSON.stringify(list));
+      saveJson(KEYS.blogs, list);
     }
 
     function setBlogStatus(msg, isError = false) {
@@ -1016,21 +1006,21 @@
       if (!listEl) return;
 
       if (!blogs.length) {
-        listEl.innerHTML = '<div style="font-size:12px; color:#9a9ab0; padding:8px; border:1px dotted #333;">Todavía no hay blogs guardados.</div>';
+        listEl.innerHTML = '<div class="text-xs text-[#9a9ab0] p-2 border border-dotted border-[#333]">Todavía no hay blogs guardados.</div>';
         return;
       }
 
       listEl.innerHTML = blogs.map((b, i) => `
-        <div style="background:#12121a; border:1px solid #2d2d3d; padding:7px 9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div style="min-width:0; flex:1;">
-            <div style="font-size:12.5px; font-weight:bold; color:#fff;">${i + 1}. ${escHtml(b.title || 'Sin título')}</div>
-            <div style="font-size:11px; color:#9a9ab0;">[${escHtml(b.category || 'Personal')}]${b.date ? ' — ' + escHtml(b.date) : ''}</div>
+        <div class="bg-[#12121a] border border-[#2d2d3d] px-2.5 py-2 flex justify-between items-center gap-2 flex-wrap">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white">${i + 1}. ${esc(b.title || 'Sin título')}</div>
+            <div class="text-[11px] text-[#9a9ab0]">[${esc(b.category || 'Personal')}]${b.date ? ' — ' + esc(b.date) : ''}</div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" onclick="editBlogEntry('${escHtml(b.id)}')" style="background:#191926; color:#e4e4ec; border:1px solid #55556b; padding:4px 8px; font-size:11.5px; cursor:pointer; font-family:inherit;">
+          <div class="flex gap-1.5">
+            <button type="button" onclick="editBlogEntry('${esc(b.id)}')" class="win98-btn text-xs py-1 px-2">
               Editar
             </button>
-            <button type="button" onclick="deleteBlogEntry('${escHtml(b.id)}')" style="background:#26080e; color:#ff8fa0; border:1px solid #8a1c2e; padding:4px 8px; font-size:11.5px; cursor:pointer; font-family:inherit;">
+            <button type="button" onclick="deleteBlogEntry('${esc(b.id)}')" class="win98-btn text-xs py-1 px-2 text-[#ff8fa0]">
               Borrar
             </button>
           </div>
@@ -1038,8 +1028,11 @@
       `).join('');
     }
 
-    document.addEventListener('DOMContentLoaded', renderAdminBlogList);
-  })();
-</script>
+    if (sessionStorage.getItem('wired_admin_auth') === '1') {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      initEditors();
+    }
+  </script>
 </body>
 </html>
