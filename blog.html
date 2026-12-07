@@ -307,7 +307,35 @@
       </section>
     </div>
   </div>
+<script>
+(function hydrateFromBackup() {
+  const KEYS = [
+    'steinmoon_site_config_v1',
+    'steinmoon_tracks_v1',
+    'steinmoon_banners_v1',
+    'steinmoon_blogs_v1'
+  ];
 
+  const missing = KEYS.some(k => !localStorage.getItem(k));
+  if (!missing) return;
+
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', './backup_steinmoon.json', false);
+    xhr.send(null);
+    if (xhr.status === 200 || xhr.status === 0) {
+      const data = JSON.parse(xhr.responseText);
+      KEYS.forEach(k => {
+        if (!localStorage.getItem(k) && data[k] !== undefined && data[k] !== null) {
+          localStorage.setItem(k, JSON.stringify(data[k]));
+        }
+      });
+    }
+  } catch (err) {
+    console.warn('No se pudo cargar backup_steinmoon.json:', err);
+  }
+})();
+</script>
   <script>
     const STORAGE_KEY = 'steinmoon_blogs_v1';
 
