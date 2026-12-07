@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The-Wired//Steinmoon</title>
+  <!-- Fuentes retro y góticas de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Share+Tech+Mono&family=UnifrakturMaguntia&family=VT323&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-panel: #0c0c10;
+      --bg-panel-alt: #121218;
+      --crimson: #b3001b;
+      --crimson-bright: #ff1e3c;
+      --crimson-dim: #520813;
+      --bone: #e6e6ea;
+      --metal: #8a8a99;
+      --crt-green: #38ff7a;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--crimson) var(--bg-void);
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--bone);
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      background-image:
+        radial-gradient(rgba(179, 0, 27, 0.08) 1px, transparent 0),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Capa sutil de scanlines CRT */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.32) 50%
+      );
+      background-size: 100% 3px;
+    }
+
+    .font-vt { font-family: 'VT323', monospace; }
+    .font-gothic { font-family: 'UnifrakturMaguntia', serif; }
+    .font-cinzel { font-family: 'Cinzel Decorative', serif; }
+
+    /* Cajas modulares estilo Myspace / SpaceHey */
+    .retro-box {
+      background: linear-gradient(180deg, #0e0e13 0%, #09090d 100%);
+      border: 1px dashed var(--crimson);
+      box-shadow: 4px 4px 0px rgba(179, 0, 27, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.85);
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .retro-box-dotted {
+      background: #0b0b0f;
+      border: 2px dotted #5f5f70;
+      box-shadow: 3px 3px 0px #1e050a;
+      border-radius: 4px;
+    }
+
+    .retro-header {
+      background: linear-gradient(90deg, #42040e 0%, #8a0015 55%, #2a040a 100%);
+      border-bottom: 1px dotted var(--crimson-bright);
+      color: var(--bone);
+      padding: 5px 10px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-shadow: 1px 1px 0px #000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Animación flotante suave */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-anim {
+      animation: floatSlow 4.2s ease-in-out infinite;
+    }
+
+    /* Parpadeo indicador en vivo */
+    @keyframes blinkPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .blink-dot {
+      animation: blinkPulse 1.4s infinite;
+    }
+
+    /* Botones estilo Windows 98 / Pixel */
+    .win98-btn {
+      background: #17171f;
+      color: var(--bone);
+      border-top: 2px solid #4a4a5e;
+      border-left: 2px solid #4a4a5e;
+      border-right: 2px solid #040406;
+      border-bottom: 2px solid #040406;
+      padding: 6px 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      border-radius: 2px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .win98-btn:hover {
+      background: #2b070e;
+      border-top-color: var(--crimson-bright);
+      border-left-color: var(--crimson-bright);
+      color: #fff;
+      transform: translate(-1px, -1px);
+      box-shadow: 2px 2px 0px var(--crimson);
+    }
+    .win98-btn:active {
+      border-top: 2px solid #040406;
+      border-left: 2px solid #040406;
+      border-right: 2px solid #4a4a5e;
+      border-bottom: 2px solid #4a4a5e;
+      transform: translate(1px, 1px);
+    }
+
+    /* Estantería de Vinilos con efecto Hover estilo SpaceHey */
+    .vinyl-card {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      cursor: pointer;
+      perspective: 600px;
+      margin: 0 auto;
+    }
+    .vinyl-disc {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #b3001b 0%, #b3001b 14%, #090909 15%, #191919 28%, #0c0c0c 42%, #222226 56%, #0b0b0d 72%, #1d1d22 86%, #050507 100%);
+      border: 1px solid #333;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    }
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: #050507;
+      border: 2px solid #e6e6ea;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .vinyl-sleeve {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      z-index: 2;
+      border: 1px solid #555;
+      box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.9);
+      transition: transform 0.35s ease, border-color 0.3s ease;
+      overflow: hidden;
+      border-radius: 3px;
+      background: #111;
+    }
+    .vinyl-card:hover .vinyl-disc,
+    .vinyl-card.active-vinyl .vinyl-disc {
+      transform: translateX(34px) rotate(160deg);
+    }
+    .vinyl-card:hover .vinyl-sleeve,
+    .vinyl-card.active-vinyl .vinyl-sleeve {
+      transform: translateX(-10px);
+      border-color: var(--crimson-bright);
+    }
+
+    /* Banners de Anime estilo firmas 2000s */
+    .anime-banner-frame {
+      border: 1px solid #3c3c4a;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      background: #08080a;
+    }
+    .anime-banner-frame:hover {
+      transform: scale(1.015);
+      border-color: var(--crimson-bright);
+    }
+
+    /* Pestañas estilo SpaceHey :target */
+    .tab-btn {
+      background: #121218;
+      border: 1px dashed #555;
+      color: var(--metal);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 3px 3px 0 0;
+    }
+    .tab-btn.active {
+      background: #36050d;
+      border: 1px solid var(--crimson-bright);
+      border-bottom-color: #0c0c10;
+      color: var(--bone);
+      font-weight: bold;
+    }
+
+    /* Barras del ecualizador Winamp */
+    .eq-bar {
+      width: 5px;
+      background: linear-gradient(to top, #700011, #ff1e3c, #ffd1d8);
+      transition: height 0.12s ease;
+      border-radius: 1px 1px 0 0;
+    }
+
+    /* Tabla de detalles estilo Myspace */
+    .myspace-table td {
+      padding: 5px 8px;
+      border: 1px dotted #2f2f3d;
+      vertical-align: top;
+      font-size: 0.82rem;
+    }
+    .myspace-table td:first-child {
+      background: rgba(179, 0, 27, 0.18);
+      color: #ff6b81;
+      font-weight: bold;
+      width: 34%;
+    }
+    .myspace-table td:last-child {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--bone);
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- BARRA SUPERIOR DE NAVEGACIÓN ESTILO PORTAL RETRO -->
+  <header class="w-full border-b-2 border-dashed border-[#b3001b] bg-[#08080c] sticky top-0 z-40 shadow-lg">
+    <div class="max-w-[980px] mx-auto px-3 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center justify-between">
+        <a href="#top" class="flex items-center gap-2 whitespace-nowrap group">
+          <span class="px-3 py-1 bg-[#b3001b] text-white font-vt text-2xl sm:text-[26px] leading-none tracking-wider rounded-sm shadow whitespace-nowrap shrink-0">
+            The Wired
+          </span>
+          <span class="text-sm sm:text-base text-[#e6e6ea] group-hover:text-[#ff1e3c] transition whitespace-nowrap">
+            // ᨵ . <strong class="tracking-widest">𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</strong>
+          </span>
+        </a>
+        <span class="md:hidden text-xs text-[#38ff7a] font-vt text-base flex items-center gap-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#38ff7a] blink-dot"></span> WIRED ON
+        </span>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-[#8a8a99]">
+        <a href="#top" class="hover:text-[#ff1e3c] transition">Inicio</a>
+        <span>|</span>
+      <a href="blog.html" class="hover:text-[#ff1e3c] transition">Blogs</a>
+        <span>|</span>
+       <a href="https://spacehey.com/steinmoon" target="_blank" rel="noopener noreferrer" class="hover:text-[#ff1e3c] transition">SpaceHey</a>
+    </nav>
+
+      <div class="hidden md:flex items-center gap-2 text-xs bg-[#111118] border border-dotted border-[#444] px-2.5 py-1 rounded">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#38ff7a] blink-dot"></span>
+        <span class="text-[#8a8a99]">Estado:</span>
+        <span class="text-[#e6e6ea]">Conectado desde la Wired / Santa Fe, AR</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL CENTRADO (~960px) -->
+  <main id="top" class="max-w-[960px] mx-auto px-3 pt-4">
+
+    <!-- MARQUEE / CINTA SUPERIOR DE CITAS -->
+    <div class="retro-box-dotted px-3 py-1.5 mb-4 flex items-center gap-3 overflow-hidden">
+      <span class="bg-[#b3001b] text-white text-xs px-2 py-0.5 rounded-sm shrink-0 font-bold tracking-wider">
+        TRANSMISIÓN
+      </span>
+      <marquee behavior="scroll" direction="left" scrollamount="4" class="text-xs sm:text-sm text-[#e6e6ea]">
+        ✦ «La esencia del gobierno totalitario, y quizá la naturaleza de toda burocracia, es transformar a los hombres en funcionarios y meros engranajes...» — Hannah Arendt &nbsp;&nbsp;✦&nbsp;&nbsp; «Explicar con palabras de este mundo que partió de mí un barco llevándome.» — Alejandra Pizarnik &nbsp;&nbsp;✦&nbsp;&nbsp; Present day, present time... HAHAHA! 🪲⚡
+      </marquee>
+    </div>
+
+    <!-- ESTRUCTURA CLÁSICA DE DOS COLUMNAS -->
+    <div class="flex flex-col md:flex-row gap-4 items-start">
+
+      <!-- COLUMNA IZQUIERDA (35%) -->
+      <aside class="w-full md:w-[35%] flex flex-col gap-4">
+
+        <!-- 1. TARJETA DE PERFIL -->
+        <section class="retro-box p-3 float-anim">
+          <div class="flex items-baseline justify-between border-b border-dotted border-[#555] pb-1.5 mb-3">
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-wide">
+              ᨵ . <span class="text-[#ff1e3c]">𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</span>
+            </h1>
+            <span class="text-xs text-[#8a8a99] font-vt text-base">[ID #1998-AR]</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row md:flex-col gap-3 items-center sm:items-start">
+            <div class="relative w-full max-w-[230px] mx-auto border-2 border-[#b3001b] rounded overflow-hidden shadow-md bg-black">
+               <img src="https://i.pinimg.com/736x/8d/a4/41/8da441fb0579f12f1466243a6b467f10.jpg" alt="Foto de perfil de Steinmoon" class="w-full h-56 object-cover block" />
+              <div class="bg-black/85 text-[11px] text-[#38ff7a] px-2 py-0.5 border-t border-[#b3001b]/60 flex justify-between">
+                <span>NAVI_OS v0.98</span>
+                <span>CRT: 60Hz</span>
+              </div>
+            </div>
+
+            <div class="w-full text-xs sm:text-[13px] space-y-1.5 leading-relaxed">
+              <p class="italic text-[#ff8fa0] border-l-2 border-[#b3001b] pl-2">
+                "Explorando la Wired &amp; restaurando chatarra electrónica"
+              </p>
+              <div class="pt-1 text-[#c9c9d4] space-y-0.5">
+                <p><span class="text-[#8a8a99]">Nombre:</span> Mirko</p>
+                <p><span class="text-[#8a8a99]">Edad:</span> 22 años</p>
+                <p><span class="text-[#8a8a99]">Ubicación:</span> Santa Fe, Argentina 🇦🇷</p>
+                <p><span class="text-[#8a8a99]">Vocación:</span> Ing. Informática (UNL)</p>
+              </div>
+              <div class="mt-2 pt-2 border-t border-dotted border-[#444] flex items-center justify-between">
+                <span class="text-[#8a8a99]">Último acceso:</span>
+                <span class="text-[#38ff7a] font-vt text-base tracking-wide">● EN LÍNEA AHORA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicador de Mood -->
+          <div class="mt-3 bg-[#130609] border border-dashed border-[#b3001b] px-2.5 py-1.5 rounded text-xs flex items-center justify-between">
+            <span id="moodDisplay"><strong class="text-[#ff1e3c]">Mood:</strong> Surrealista / Nocturno 🪲</span>
+            <button id="changeMoodBtn" type="button" onclick="cycleMood(event)" class="text-[11px] underline text-[#8a8a99] hover:text-white cursor-pointer" title="Cambiar estado de ánimo">[cambiar]</button>
+          </div>
+        </section>
+
+        <!-- 2. CAJA DE CONTACTO / ACCIONES RETRO -->
+        <section class="retro-box overflow-hidden">
+  <div class="retro-header text-xs">
+    <span>⚡ Contactando a ᨵ . 𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</span>
+    <span>[SYS]</span>
+  </div>
+  <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2">
+    <a href="https://www.instagram.com/miirskop" target="_blank" rel="noopener noreferrer" class="win98-btn flex items-center gap-2 no-underline">
+      <span>📷</span> <span>Instagram</span>
+    </a>
+    <a href="https://ar.pinterest.com/Alazthors/" target="_blank" rel="noopener noreferrer" class="win98-btn flex items-center gap-2 no-underline">
+      <span>📌</span> <span>Pinterest</span>
+    </a>
+    <a href="https://x.com/Alazttor" target="_blank" rel="noopener noreferrer" class="win98-btn flex items-center gap-2 no-underline">
+      <span>🐦</span> <span>Twitter / X</span>
+    </a>
+  </div>
+</section>
+
+        <!-- 3. REPRODUCTOR DE MÚSICA RETRO WINAMP / AUDACIOUS -->
+        <section id="musica" class="retro-box overflow-hidden">
+          <div class="retro-header text-xs">
+            <span>🎧 AUDACIOUS // SKIN: LAIN_WIRED</span>
+            <span class="font-vt text-sm text-[#38ff7a]" id="playerStateBadge">STANDBY</span>
+          </div>
+          <div class="p-3 bg-[#08080c] space-y-2.5">
+            <div class="bg-[#030a05] border border-[#2c4a34] p-2 rounded shadow-inner">
+              <div class="flex justify-between items-center text-[11px] text-[#38ff7a] font-vt text-base">
+                <span id="trackBitrate">128 kbps • 44kHz</span>
+                <span id="trackTimer">00:00 / 03:42</span>
+              </div>
+              <div class="overflow-hidden whitespace-nowrap mt-0.5">
+                <div id="nowPlayingTitle" class="text-xs text-[#e6e6ea] font-bold truncate">
+                  ★ Spectrum - F-L-Y (1980) [Tema Oculto]
+                </div>
+                <div id="nowPlayingSub" class="text-[11px] text-[#8a8a99] truncate">
+                  City Pop / Synthwave Analógico
+                </div>
+              </div>
+              <div id="eqVisualizer" class="h-8 flex items-end gap-1 mt-2 pt-1 border-t border-[#16291b]"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5">
+              <button onclick="prevTrack()" class="win98-btn flex-1 justify-center py-1" title="Anterior">⏮</button>
+              <button onclick="togglePlay()" id="playPauseBtn" class="win98-btn flex-[2] justify-center py-1 font-bold text-[#ff4d67]">▶ PLAY</button>
+              <button onclick="stopTrack()" class="win98-btn flex-1 justify-center py-1" title="Detener">⏹</button>
+              <button onclick="nextTrack()" class="win98-btn flex-1 justify-center py-1" title="Siguiente">⏭</button>
+            </div>
+
+            <div class="border border-dotted border-[#333] bg-[#0c0c12] p-1.5 max-h-32 overflow-y-auto text-[11px] space-y-1" id="playlistContainer"></div>
+          </div>
+        </section>
+
+        <!-- 4. CAJA DE HARDWARE & TALLER (NEOFETCH) -->
+        <section id="hardware" class="retro-box overflow-hidden">
+          <div class="retro-header text-xs">
+            <span>🖥️ Taller &amp; Specs (neofetch)</span>
+            <span>TTY1</span>
+          </div>
+          <div class="p-3 bg-[#060609] text-xs space-y-2">
+            <div class="font-bold text-[#ff1e3c] border-b border-dotted border-[#333] pb-1">
+              daemoon@moonmoon
+            </div>
+            <ul class="space-y-1 text-[12px]">
+              <li><span class="text-[#ff6b81]">OS:</span> Debian 13 (Trixie) x86_64</li>
+              <li><span class="text-[#ff6b81]">DE:</span> MATE Desktop (Retro Dark)</li>
+              <li><span class="text-[#ff6b81]">Board:</span> ASRock G41C-S (LGA775)</li>
+              <li><span class="text-[#ff6b81]">CPU:</span> Intel Pentium E5700 @ 3.01GHz</li>
+              <li><span class="text-[#ff6b81]">RAM:</span> 4GB DDR2 Dual-Channel</li>
+              <li><span class="text-[#ff6b81]">Banco:</span> Cautín, capacitores, placas muertas &amp; soldadura estaño</li>
+              <li><span class="text-[#ff6b81]">Bioma:</span> Terrario sellado con isópodos &amp; musgo autóctono 🪲</li>
+            </ul>
+            <div class="flex gap-1 pt-1">
+              <span class="w-4 h-3 bg-[#050507] border border-[#333]"></span>
+              <span class="w-4 h-3 bg-[#b3001b]"></span>
+              <span class="w-4 h-3 bg-[#ff1e3c]"></span>
+              <span class="w-4 h-3 bg-[#38ff7a]"></span>
+              <span class="w-4 h-3 bg-[#8a8a99]"></span>
+              <span class="w-4 h-3 bg-[#e6e6ea]"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DETALLES ESTILO MYSPACE -->
+        <section class="retro-box overflow-hidden">
+          <div class="retro-header text-xs">
+            <span>📋 Archivo de Sujeto</span>
+          </div>
+          <table class="w-full myspace-table border-collapse">
+            <tr>
+              <td>Estado Civil</td>
+              <td>Casado con el insomnio</td>
+            </tr>
+            <tr>
+              <td>Signo</td>
+              <td>Centaurus / Error 404</td>
+            </tr>
+            <tr>
+              <td>Lecturas</td>
+              <td>Flashman, After man, Man after man, La ciudad de las ratas.</td>
+            </tr>
+            <tr>
+              <td>Cine y TV</td>
+              <td><em>Bullet Ballet</em>, <em>Tetsuo</em>, <em>√964 Pinocchio</em>, <em>Okupas.</em></td>
+            </tr>
+            <tr>
+              <td>Intereses</td>
+              <td>Entomología, Coleópteros, Electrónica DIY, Prosa poética, Cine.</td>
+            </tr>
+          </table>
+        </section>
+
+      </aside>
+
+      <!-- COLUMNA DERECHA (65%) -->
+      <div class="w-full md:w-[65%] flex flex-col gap-4">
+
+        <!-- 1. BANNER DE BIENVENIDA DARK-CYBERPUNK -->
+        <section class="retro-box p-4 text-center relative overflow-hidden">
+          <div class="text-[11px] tracking-[0.25em] text-[#8a8a99] uppercase mb-1">
+            [ NODE_04 // SANTA FE — WIRED INTERFACE ]
+          </div>
+          <h2 class="font-gothic text-3xl sm:text-4xl text-[#e6e6ea] tracking-wider drop-shadow-[2px_2px_0px_#b3001b]">
+            ᨵ . 𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧 está en tu red
+          </h2>
+          <p class="text-xs sm:text-sm text-[#b9b9c7] mt-2 max-w-lg mx-auto">
+            Archivo personal del dueño de un gato callejero bailarín.
+          </p>
+          <p class="text-xs sm:text-sm text-[#b9b9c7] mt-2 max-w-lg mx-auto">
+            Anarco-egoísta de día, insecto ruidoso de noche.
+          </p>
+        </section>
+
+        <!-- 2. BLURBS ("SOBRE MÍ" & "QUIÉN ME GUSTARÍA CONOCER") -->
+        <section id="blurbs" class="retro-box overflow-hidden">
+          <div class="retro-header text-xs sm:text-sm">
+            <span>🕷️ Blurbs de ᨵ . 𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</span>
+            <span class="text-[11px] text-[#ff9aa8]">[EDITADO: 03:33 AM]</span>
+          </div>
+          <div class="p-4 space-y-4 text-xs sm:text-[13.5px] leading-relaxed">
+            <div>
+              <h3 class="text-[#ff1e3c] font-bold uppercase tracking-wider mb-1 border-b border-dotted border-[#444] pb-0.5">
+                Sobre mí:
+              </h3>
+              <div>
+                <p class="text-[#dcdce4]">
+                  Buenas. Soy <strong class="text-white">Mirko</strong> (a veces <em>Steinmoon</em>, a veces un proceso fantasma corriendo en segundo plano). Estudio Ingeniería en Informática en Santa Fe, pero paso la mitad de la noche desarmando hardware viejo de la era LGA775 y la otra mitad escribiendo poesía surrealista sobre insectos quitinosos, carne de metal y ciudades que se oxidan bajo la lluvia.
+                </p>
+                <p class="text-[#dcdce4] mt-2">
+                  Me obsesiona la estética del cine cyberpunk japonés de los 80/90 (<span class="text-[#ff8fa0]">Shinya Tsukamoto</span>, <em>Tetsuo: The Iron Man</em>, <em>964 Pinocchio</em>), los experimentos especulativos de Dougal Dixon, la lucidez afilada de Alejandra Pizarnik y Borges, y la crudeza callejera de clásicos argentinos como <span class="text-[#ff8fa0]">Okupas</span> en pantalla de tubo. Si algo hace ruido de estática o tiene seis patas y caparazón brillante, probablemente me interese.
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-[#ff1e3c] font-bold uppercase tracking-wider mb-1 border-b border-dotted border-[#444] pb-0.5">
+                Quién me gustaría conocer:
+              </h3>
+              <div>
+                <p class="text-[#dcdce4]">
+                  Gente que todavía extrañe la internet artesanal antes de que todo se volviera tres aplicaciones grises; coleccionistas de chatarra electrónica, lectores de filosofía rara (Stirner, Arendt), fanáticos del rock nacional setentoso (Spinetta, Almendra, Pescado Rabioso), entusiastas de los isópodos y cualquiera que aprecie un buen GIF con franja brillante de foro del 2006.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. GALERÍA / SLIDER DE BANNERS DE ANIME & CULTURA -->
+        <section id="boletines" class="retro-box overflow-hidden">
+          <div class="retro-header text-xs sm:text-sm">
+            <span>🎞️ Colección de Banners &amp; Firmas (2000s Forum Style)</span>
+            <div class="flex gap-1.5">
+              <button id="btnViewSlider" onclick="setBannerMode('slider')" class="px-2 py-0.5 text-[11px] bg-[#b3001b] text-white rounded-sm cursor-pointer">Slider</button>
+              <button id="btnViewGrid" onclick="setBannerMode('grid')" class="px-2 py-0.5 text-[11px] bg-[#1a1a24] text-[#ccc] border border-[#555] rounded-sm cursor-pointer">Todos (<span id="bannerCountLabel">9</span>)</button>
+            </div>
+          </div>
+
+          <div class="p-3 bg-[#07070a]">
+            <div id="bannerSliderView" class="space-y-2.5">
+              <div class="relative flex items-center gap-2">
+                <button onclick="moveBanner(-1)" class="win98-btn px-2.5 py-4 shrink-0 font-bold" title="Banner anterior">◀</button>
+                <div class="w-full overflow-hidden">
+                  <div id="activeBannerContainer" class="anime-banner-frame w-full"></div>
+                </div>
+                <button onclick="moveBanner(1)" class="win98-btn px-2.5 py-4 shrink-0 font-bold" title="Siguiente banner">▶</button>
+              </div>
+              <div class="flex items-center justify-between text-xs text-[#8a8a99] px-1">
+                <span id="bannerCaption" class="text-[#e6e6ea]">1/9 — Hellsing</span>
+                <div id="bannerDots" class="flex gap-1.5 flex-wrap"></div>
+              </div>
+            </div>
+
+            <div id="bannerGridView" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </section>
+
+        <!-- 4. ESTANTERÍA DE VINILOS CON EFECTO HOVER -->
+        <section class="retro-box overflow-hidden">
+          <div class="retro-header text-xs sm:text-sm">
+            <span>💿 Estantería de Vinilos (Pasá el cursor o clic para girar)</span>
+            <span class="text-[11px] text-[#8a8a99]">[AUDIO_ARCHIVE]</span>
+          </div>
+          <div class="p-4 bg-[#09090e]">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center" id="vinylShelf"></div>
+            <p class="text-[11px] text-center text-[#8a8a99] mt-3 border-t border-dotted border-[#2f2f3d] pt-2">
+              * Tip: Hacé clic sobre cualquier disco para cargarlo directamente en el reproductor Audacious de la izquierda.
+            </p>
+          </div>
+        </section>
+
+        <!-- 5. SECCIÓN INTERACTIVA CON PESTAÑAS -->
+        <section id="escarabajos" class="retro-box overflow-hidden">
+          <div class="bg-[#0d0d13] border-b border-dashed border-[#b3001b] px-3 pt-2 flex flex-wrap gap-1.5">
+            <button id="tab-btn-poesia" onclick="switchTab('poesia')" class="tab-btn active">
+              🪲 Versos, poemas y escarabajos
+            </button>
+            <button id="tab-btn-cine" onclick="switchTab('cine')" class="tab-btn">
+              📽️ Bitácora de Cine &amp; Ensayos
+            </button>
+            <button id="tab-btn-guestbook" onclick="switchTab('guestbook')" class="tab-btn">
+              ✒️ Libro de Visitas (<span id="gbCount">0</span>)
+            </button>
+          </div>
+
+          <div class="p-4 bg-[#0a0a0f] min-h-[260px]">
+
+            <!-- PESTAÑA 1: POESÍA Y ESCARABAJOS -->
+            <div id="tab-poesia" class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dotted border-[#333] pb-2">
+                <span class="text-xs text-[#ff6b81] font-bold">ARCHIVO LITERARIO // SELECCIONAR MANUSCRITO:</span>
+                <div id="poemButtonsContainer" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <article id="poemDisplay" class="bg-[#060609] border border-dotted border-[#555] p-4 rounded relative"></article>
+            </div>
+
+            <!-- PESTAÑA 2: BITÁCORA DE CINE & ENSAYOS -->
+            <div id="tab-cine" class="hidden space-y-4 text-xs sm:text-[13px] leading-relaxed">
+  <article class="border-l-2 border-[#38ff7a] pl-3 space-y-1">
+    <div class="flex items-center justify-between">
+      <h4 class="font-bold text-white text-sm">Okupas (2000) — Bruno Stagnaro</h4>
+      <span class="text-[11px] bg-[#0a2413] text-[#38ff7a] px-2 py-0.5 rounded">TV / Drama Urbano</span>
+    </div>
+    <p class="text-[#c5c5d2]">
+      Se trata de un relato urbano que refleja en su historia la decadencia social y económica durante la crisis económica argentina de finales de los años noventa. Realizada bajo la dirección de Bruno Stagnaro, Okupas cuenta la historia de Ricardo, un chico de clase media, y tres amigos casuales, el "Pollo", Walter y el "Chiqui", que tienen como punto en común una vieja casona venida a menos. Allí se refugian y viven las más variadas aventuras, desde el contacto con las drogas y la delincuencia, hasta la lealtad y el amor por los amigos.
+    </p>
+  </article>
+
+  <article class="border-l-2 border-[#b3001b] pl-3 space-y-1">
+    <div class="flex items-center justify-between">
+      <h4 class="font-bold text-white text-sm">Steven Universe (2013) — Rebecca Sugar</h4>
+      <span class="text-[11px] bg-[#2b070e] text-[#ff8fa0] px-2 py-0.5 rounded">Animación / Sci-Fi</span>
+    </div>
+    <p class="text-[#c5c5d2]">
+      Sigue el crecimiento de Steven, un niño mitad humano y mitad Gema que vive en un pueblo costero junto a las Crystal Gems protegiendo la Tierra de amenazas cósmicas. Bajo una fachada colorida, musical y de aventura cotidiana, la serie va desarmando los traumas familiares, la culpa heredada y los conflictos internos de sus personajes a medida que Steven descubre quién fue su madre y qué lugar ocupa en el universo.
+    </p>
+  </article>
+
+  <article class="border-l-2 border-[#8a8a99] pl-3 space-y-1">
+    <div class="flex items-center justify-between">
+      <h4 class="font-bold text-white text-sm">Mother 3 (2006) — Shigesato Itoi / HAL Laboratory</h4>
+      <span class="text-[11px] bg-[#1a1a24] text-[#ccc] px-2 py-0.5 rounded">RPG / GBA</span>
+    </div>
+    <p class="text-[#c5c5d2]">
+      Acompaña a Lucas, Claus y su familia en las islas Nowhere mientras la llegada del capitalismo, la tecnología y el Ejército Pigmask transforman por la fuerza una comunidad pacífica y rural. Lo que empieza como una aventura costumbrista de pueblo se vuelve un relato profundamente melancólico sobre el duelo, la pérdida de la inocencia, la memoria y la destrucción de lo natural en nombre del progreso.
+    </p>
+  </article>
+</div>
+
+            <!-- PESTAÑA 3: LIBRO DE VISITAS (GUESTBOOK) -->
+            <div id="tab-guestbook" class="hidden space-y-4">
+              <form id="guestbookForm" class="bg-[#060609] border border-dotted border-[#b3001b] p-3 rounded space-y-2.5">
+                <div class="text-xs font-bold text-[#ff6b81]">DEJÁ TU SEÑAL EN EL LIBRO DE VISITAS:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" id="gbAlias" required maxlength="28" placeholder="Tu alias / nick (ej. Lain_98)"
+                    class="bg-[#111118] border border-[#444] focus:border-[#ff1e3c] outline-none px-2.5 py-1.5 text-xs text-white rounded" />
+                  <input type="text" id="gbMood" maxlength="32" placeholder="Mood o tema que escuchás (opcional)"
+                    class="bg-[#111118] border border-[#444] focus:border-[#ff1e3c] outline-none px-2.5 py-1.5 text-xs text-white rounded" />
+                </div>
+                <textarea id="gbMessage" required rows="2" maxlength="240" placeholder="Escribí un mensaje, verso o saludo retro..."
+                  class="w-full bg-[#111118] border border-[#444] focus:border-[#ff1e3c] outline-none px-2.5 py-1.5 text-xs text-white rounded"></textarea>
+                <div class="flex justify-end">
+                  <button type="submit" class="win98-btn font-bold text-[#ff4d67]">
+                    <span>💾</span> <span>Publicar firma en la Wired</span>
+                  </button>
+                </div>
+              </form>
+
+              <div id="guestbookEntries" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- PIE DE PÁGINA RETRO -->
+    <footer class="mt-8 retro-box-dotted p-3 text-center text-xs text-[#8a8a99] space-y-1.5">
+      <div class="flex flex-wrap justify-center gap-2 text-[11px]">
+        <span class="px-2 py-0.5 bg-[#161620] border border-[#444]">HTML 4.01 / CSS3</span>
+        <span class="px-2 py-0.5 bg-[#161620] border border-[#444]">DEBIAN TRIXIE READY</span>
+        <span class="px-2 py-0.5 bg-[#161620] border border-[#444]">BEST VIEWED AT 1024x768 CRT</span>
+        <span class="px-2 py-0.5 bg-[#29060d] border border-[#b3001b] text-[#ff8fa0]">NO TRACKERS • PURE WIRED</span>
+      </div>
+      <p>
+        © 2004–2026 <strong>ᨵ . 𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</strong> (Mirko) — Santa Fe, Argentina. Todos los cables conectados.
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- MODAL RETRO ESTILO WINDOWS 98 / 2000 -->
+  <div id="retroModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-3">
+    <div class="w-full max-w-md bg-[#14141c] border-2 border-[#7a7a8c] shadow-[6px_6px_0px_#b3001b] rounded-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-[#6e0011] to-[#1f050a] px-3 py-1.5 flex items-center justify-between border-b border-[#888]">
+        <span id="modalTitle" class="text-xs font-bold text-white tracking-wider">NAVI_MSG.EXE</span>
+        <button onclick="closeRetroModal()" class="bg-[#222] border border-[#777] text-white text-xs px-2 py-0.5 hover:bg-[#b3001b] cursor-pointer">✕</button>
+      </div>
+      <div id="modalBody" class="p-4 text-xs sm:text-sm text-[#e6e6ea] space-y-3"></div>
+      <div class="px-4 py-2.5 bg-[#0d0d12] border-t border-[#333] flex justify-end gap-2">
+        <button onclick="closeRetroModal()" class="win98-btn px-4 py-1">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const ADMIN_KEYS = {
+      cfg: 'steinmoon_site_config_v1',
+      tracks: 'steinmoon_tracks_v1',
+      banners: 'steinmoon_banners_v1',
+      poems: 'steinmoon_poems_v1'
+    };
+
+    function getAdminOverride(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const moods = [
+      'Surrealista / Nocturno 🪲',
+      'Perdido en la Wired 🖥️',
+      'Escuchando a Spinetta 🎸',
+      'Modo Tetsuo: Metal & Estática 🔩'
+    ];
+    let moodIdx = 0;
+
+    const bannersData = [
+      {
+        id: 'hellsing',
+        title: 'Hellsing — "The Bird of the Hermes is my name..."',
+        bg1: '#5c0009', bg2: '#0d0002', accent: '#ff2a3c',
+        logo: 'HELLSING',
+        sub: 'The Bird of the Hermes is my name, eating my wings to make me tame.',
+        style: 'gothic'
+      },
+      {
+        id: 'akame',
+        title: 'Akame ga Kill! — Teigu Murasame',
+        bg1: '#7a061c', bg2: '#140206', accent: '#ff4769',
+        logo: 'AKAME GA KILL!',
+        sub: 'ELIMINATE THE CORRUPTION // NIGHT RAID',
+        style: 'slash'
+      },
+      {
+        id: 'lain',
+        title: 'Serial Experiments Lain — Wired Protocol',
+        bg1: '#10243e', bg2: '#050912', accent: '#6ec3ff',
+        logo: 'serial experiments lain',
+        sub: 'Close the world, open the nExt // Layer 07',
+        style: 'wired'
+      },
+      {
+        id: 'okupas',
+        title: 'Okupas (2000) — Emisión Archivo Canal 7',
+        bg1: '#3b352c', bg2: '#14120f', accent: '#d9c39e',
+        logo: 'OKUPAS [TV7]',
+        sub: '“¿Qué hacés, pollo?” // Buenos Aires 2000 • Cinta VHS',
+        style: 'vhs'
+      },
+      {
+        id: 'inuyasha',
+        title: 'InuYasha — Sengoku Jidai',
+        bg1: '#492569', bg2: '#160b24', accent: '#ff9d3b',
+        logo: 'INUYASHA',
+        sub: 'Fragmentos de la Perla de Shikon',
+        style: 'classic'
+      },
+      {
+        id: 'devilman',
+        title: 'Devilman Crybaby — Sabbath',
+        bg1: '#6e0707', bg2: '#09090b', accent: '#ffffff',
+        logo: 'DEVILMAN crybaby',
+        sub: 'N SERIE // El amor existe, no hay nada más',
+        style: 'devil'
+      },
+      {
+        id: 'chainsaw',
+        title: 'Chainsaw Man — Pochita & Denji',
+        bg1: '#e85d9e', bg2: '#2d7ea8', accent: '#ffd23f',
+        logo: 'CHAINSAW MAN',
+        sub: 'PUBLIC SAFETY DEVIL HUNTERS // DIVISION 4',
+        style: 'chainsaw'
+      },
+      {
+        id: 'ragnarok',
+        title: 'Record of Ragnarok — Shuumatsu no Valkyrie',
+        bg1: '#4f3a3a', bg2: '#1a1524', accent: '#ff3b3b',
+        logo: 'RECORD OF RAGNAROK',
+        sub: '終末のワルキューレ // Dioses vs. Humanidad',
+        style: 'ragnarok'
+      },
+      {
+        id: 'abandoned',
+        title: 'Abandoned Hope — Pixel Stamp',
+        bg1: '#1d6e17', bg2: '#0c290a', accent: '#7aff6e',
+        logo: 'Abandoned Hope',
+        sub: '>> SYSTEM_DECAY // GREEN_PHOSPHOR_01',
+        style: 'pixel'
+      }
+    ];
+
+    const tracks = [
+      {
+        title: 'Spectrum - F-L-Y (1980)',
+        sub: 'Tema Oculto • Brass Funk / City Pop',
+        duration: '03:42',
+        notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63],
+        coverType: 'spectrum'
+      },
+      {
+        title: 'Almendra - Muchacha (Ojos de Papel)',
+        sub: 'Luis Alberto Spinetta • RCA Vik (1969)',
+        duration: '03:08',
+        notes: [293.66, 369.99, 440.00, 329.63, 293.66, 220.00],
+        coverType: 'almendra'
+      },
+      {
+        title: 'Pescado Rabioso - Cantata de Puentes Amarillos',
+        sub: 'Artaud • Spinetta (1973)',
+        duration: '09:12',
+        notes: [329.63, 392.00, 493.88, 587.33, 493.88, 392.00],
+        coverType: 'artaud'
+      },
+      {
+        title: 'Chu Ishikawa - Tetsuo (Iron Man OST)',
+        sub: 'Industrial / Percusión Metálica (1989)',
+        duration: '04:15',
+        notes: [110.00, 116.54, 110.00, 146.83, 110.00, 103.83],
+        coverType: 'tetsuo'
+      }
+    ];
+
+    const poems = [
+  {
+    tabLabel: 'I. Poema feliz.',
+    title: 'Poema I: Poema feliz.',
+    date: 'Simón Mesa Soto',
+    text: `Heme aquí, un hombre.
+Anticuado dinosaurio.
+Portador de agravios,
+merecedor de condenas.
+Frágil soñador.
+Más no pierdan su fe
+en este poeta triste
+que está intentando escribir
+un poema feliz.`
+  },
+  {
+    tabLabel: 'II. Nocturno III',
+    title: 'Poema II: Nocturno III (Fragmento)',
+    date: 'José Asunción Silva',
+    text: `Una noche
+una noche toda llena de perfumes, de murmullos y de música de alas,
+Una noche
+en que ardían en la sombra nupcial y húmeda,
+las luciérnagas fantásticas...`
+  },
+  {
+    tabLabel: 'III. Poema 26.',
+    title: 'Poema III: Poema 26. (un dibujo de Klee)',
+    date: 'Alejandra Pizarnik',
+    text: `Cuando el palacio de la noche
+encienda su hermosura
+pulsaremos los espejos
+hasta que nuestros rostros canten como ídolos.`
+  },
+  {
+    tabLabel: 'V. Síndrome',
+    title: 'Poema V: Síndrome',
+    date: 'Mario Benedetti',
+    text: `Todavía tengo casi todos mis dientes
+casi todos mis cabellos y poquísimas canas
+puedo hacer y deshacer el amor
+trepar una escalera de dos en dos
+y correr cuarenta metros detrás del ómnibus
+o sea que no debería sentirme viejo
+pero el grave problema es que antes
+no me fijaba en estos detalles.`
+  }
+];
+
+    function applyAdminDataToPage() {
+      const cfg = getAdminOverride(ADMIN_KEYS.cfg);
+      const customTracks = getAdminOverride(ADMIN_KEYS.tracks);
+      const customBanners = getAdminOverride(ADMIN_KEYS.banners);
+      const customPoems = getAdminOverride(ADMIN_KEYS.poems);
+
+      if (cfg) {
+        if (cfg.marquee) {
+          const mq = document.querySelector('marquee');
+          if (mq) mq.textContent = cfg.marquee;
+        }
+        if (Array.isArray(cfg.moods) && cfg.moods.length > 0) {
+          moods.splice(0, moods.length, ...cfg.moods.map(m => String(m).trim()).filter(Boolean));
+        }
+        if (cfg.currentMood && String(cfg.currentMood).trim() !== '') {
+          const cleanMood = String(cfg.currentMood).trim();
+          const foundIdx = moods.indexOf(cleanMood);
+          if (foundIdx === -1) {
+            moods.unshift(cleanMood);
+            moodIdx = 0;
+          } else {
+            moodIdx = foundIdx;
+          }
+          const moodSpan = document.getElementById('moodDisplay')
+            || document.querySelector('[onclick^="cycleMood"]')?.parentElement?.querySelector('span');
+          if (moodSpan) {
+            moodSpan.innerHTML = `<strong class="text-[#ff1e3c]">Mood:</strong> ${escapeHtml(cleanMood)}`;
+          }
+        } else {
+          moodIdx = 0;
+          const moodSpan = document.getElementById('moodDisplay');
+          if (moodSpan && moods.length > 0) {
+            moodSpan.innerHTML = `<strong class="text-[#ff1e3c]">Mood:</strong> ${escapeHtml(moods[0])}`;
+          }
+        }
+        if (cfg.aboutMe) {
+          const aboutHeading = Array.from(document.querySelectorAll('#blurbs h3'))
+            .find(h => h.textContent.toLowerCase().includes('sobre mí'));
+          if (aboutHeading && aboutHeading.nextElementSibling) {
+            aboutHeading.nextElementSibling.innerHTML = cfg.aboutMe
+              .split(/\n\s*\n/)
+              .map(p => `<p class="text-[#dcdce4] mt-2 first:mt-0">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+              .join('');
+          }
+        }
+        if (cfg.whoToMeet) {
+          const meetHeading = Array.from(document.querySelectorAll('#blurbs h3'))
+            .find(h => h.textContent.toLowerCase().includes('conocer'));
+          if (meetHeading && meetHeading.nextElementSibling) {
+            meetHeading.nextElementSibling.innerHTML = cfg.whoToMeet
+              .split(/\n\s*\n/)
+              .map(p => `<p class="text-[#dcdce4] mt-2 first:mt-0">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+              .join('');
+          }
+        }
+        if (Array.isArray(cfg.specs)) {
+          const specsUl = document.querySelector('#hardware ul');
+          if (specsUl) {
+            specsUl.innerHTML = cfg.specs
+              .map(sp => `<li><span class="text-[#ff6b81]">${escapeHtml(sp.label)}:</span> ${escapeHtml(sp.value)}</li>`)
+              .join('');
+          }
+        }
+      }
+
+      if (Array.isArray(customTracks) && customTracks.length) {
+        tracks.splice(0, tracks.length, ...customTracks);
+      }
+
+      if (Array.isArray(customBanners) && customBanners.length) {
+        bannersData.splice(0, bannersData.length, ...customBanners);
+      }
+
+      if (Array.isArray(customPoems) && customPoems.length) {
+        poems.splice(0, poems.length, ...customPoems.map((p, i) => ({
+          tabLabel: p.tabLabel || `${i + 1}. ${(p.title || 'Texto').slice(0, 14)}`,
+          title: p.title || `Manuscrito ${i + 1}`,
+          date: p.date || 'Santa Fe',
+          text: p.text || ''
+        })));
+      }
+    }
+
+    function drawLainCRT() {
+      const canvas = document.getElementById('lainAvatarCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#09111e');
+      bgGrad.addColorStop(1, '#04060b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#2b4c6f';
+      ctx.fillRect(182, 12, 42, 95);
+      ctx.strokeStyle = '#0c1524';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(182, 12, 42, 95);
+
+      ctx.fillStyle = '#1b2230';
+      ctx.fillRect(10, 18, 48, 130);
+      for (let y = 24; y < 140; y += 8) {
+        for (let x = 15; x < 52; x += 7) {
+          ctx.fillStyle = Math.random() > 0.35 ? '#ffd670' : '#ff3b5c';
+          ctx.fillRect(x, y, 3, 2);
+        }
+      }
+
+      ctx.strokeStyle = '#080b12';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(25, 0);
+      ctx.bezierCurveTo(45, 95, 110, 95, 130, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#252d3d';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#333b48';
+      ctx.fillRect(128, 86, 46, 36);
+      const screenGlow = ctx.createRadialGradient(148, 104, 4, 148, 104, 52);
+      screenGlow.addColorStop(0, '#d8f3ff');
+      screenGlow.addColorStop(0.4, 'rgba(110, 195, 255, 0.55)');
+      screenGlow.addColorStop(1, 'rgba(110, 195, 255, 0)');
+      ctx.fillStyle = screenGlow;
+      ctx.fillRect(95, 55, 105, 95);
+
+      ctx.fillStyle = '#cceeff';
+      ctx.fillRect(133, 91, 34, 24);
+
+      ctx.fillStyle = '#23191e';
+      ctx.beginPath();
+      ctx.arc(124, 94, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#cfd8e3';
+      ctx.beginPath();
+      ctx.moveTo(111, 107);
+      ctx.lineTo(137, 107);
+      ctx.lineTo(140, 142);
+      ctx.lineTo(108, 142);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#10131a';
+      ctx.fillRect(107, 114, 33, 22);
+      ctx.fillRect(121, 136, 5, 26);
+
+      ctx.fillStyle = '#4c5563';
+      ctx.fillRect(38, 128, 56, 48);
+      ctx.fillStyle = '#2c333d';
+      ctx.fillRect(44, 134, 44, 34);
+      ctx.fillStyle = '#6c7685';
+      ctx.fillRect(48, 100, 36, 28);
+
+      ctx.strokeStyle = '#07090f';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 175 + i * 9);
+        ctx.bezierCurveTo(75, 165 + i * 6, 150, 195 - i * 4, w, 178 + i * 7);
+        ctx.stroke();
+      }
+
+      const vig = ctx.createRadialGradient(w / 2, h / 2, 75, w / 2, h / 2, 145);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.65)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function renderBannerCanvas(item) {
+      const c = document.createElement('canvas');
+      c.width = 560;
+      c.height = 82;
+      c.className = 'w-full h-auto block';
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, c.width, 0);
+      grad.addColorStop(0, item.bg1 || '#5c0009');
+      grad.addColorStop(0.55, item.bg2 || '#0d0002');
+      grad.addColorStop(1, item.bg1 || '#5c0009');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.save();
+      if (item.style === 'gothic') {
+        ctx.strokeStyle = 'rgba(255, 50, 70, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(470, 41, 32, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(470, 9); ctx.lineTo(498, 57); ctx.lineTo(442, 57); ctx.closePath();
+        ctx.stroke();
+      } else if (item.style === 'slash') {
+        ctx.strokeStyle = '#ff1e3c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(310, 82);
+        ctx.lineTo(395, 0);
+        ctx.stroke();
+      } else if (item.style === 'wired') {
+        ctx.strokeStyle = 'rgba(110, 195, 255, 0.25)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(340 + i * 35, 0);
+          ctx.lineTo(320 + i * 35, 82);
+          ctx.stroke();
+        }
+      } else if (item.style === 'vhs') {
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        for (let y = 0; y < 82; y += 4) ctx.fillRect(0, y, 560, 1);
+        ctx.fillStyle = '#2554b8';
+        ctx.beginPath();
+        ctx.arc(525, 20, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText('7', 521, 24);
+      } else if (item.style === 'pixel') {
+        ctx.fillStyle = 'rgba(122, 255, 110, 0.14)';
+        for (let x = 0; x < 560; x += 6) {
+          for (let y = 0; y < 82; y += 6) {
+            if ((x + y) % 12 === 0) ctx.fillRect(x, y, 4, 4);
+          }
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#000000';
+      ctx.font = item.style === 'gothic' ? 'bold 28px Georgia, serif' : 'bold 26px "Share Tech Mono", monospace';
+      ctx.fillText(item.logo || '', 22, 45);
+
+      ctx.fillStyle = item.accent || '#ff2a3c';
+      ctx.fillText(item.logo || '', 20, 43);
+
+      ctx.fillStyle = '#e6e6ea';
+      ctx.font = '11px "Share Tech Mono", monospace';
+      ctx.fillText(item.sub || '', 21, 64);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(0, 0, c.width, c.height * 0.48);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.fillRect(0, Math.floor(c.height * 0.48), c.width, 1);
+
+      return c;
+    }
+
+    let currentBannerIdx = 0;
+
+    function initBanners() {
+      const dotsContainer = document.getElementById('bannerDots');
+      const gridContainer = document.getElementById('bannerGridView');
+      const countLabel = document.getElementById('bannerCountLabel');
+      dotsContainer.innerHTML = '';
+      gridContainer.innerHTML = '';
+      if (countLabel) countLabel.textContent = bannersData.length;
+      currentBannerIdx = 0;
+
+      bannersData.forEach((item, idx) => {
+        const dot = document.createElement('button');
+        dot.className = `w-2.5 h-2.5 rounded-full cursor-pointer ${idx === 0 ? 'bg-[#ff1e3c]' : 'bg-[#444]'}`;
+        dot.onclick = () => {
+          currentBannerIdx = idx;
+          updateSliderBanner();
+        };
+        dotsContainer.appendChild(dot);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'anime-banner-frame';
+        wrap.title = item.title;
+        if (item.imageUrl && String(item.imageUrl).trim() !== '') {
+          const img = document.createElement('img');
+          img.src = String(item.imageUrl).trim();
+          img.alt = item.title || 'Banner';
+          img.className = 'w-full h-full object-cover block';
+          wrap.appendChild(img);
+        } else {
+          wrap.appendChild(renderBannerCanvas(item));
+        }
+        gridContainer.appendChild(wrap);
+      });
+
+      updateSliderBanner();
+    }
+
+    function updateSliderBanner() {
+      if (!bannersData.length) return;
+      const container = document.getElementById('activeBannerContainer');
+      const caption = document.getElementById('bannerCaption');
+      const dots = document.getElementById('bannerDots').children;
+      const item = bannersData[currentBannerIdx];
+
+      container.innerHTML = '';
+      if (item.imageUrl && String(item.imageUrl).trim() !== '') {
+        const img = document.createElement('img');
+        img.src = String(item.imageUrl).trim();
+        img.alt = item.title || 'Banner';
+        img.className = 'w-full h-full object-cover block';
+        container.appendChild(img);
+      } else {
+        container.appendChild(renderBannerCanvas(item));
+      }
+      caption.textContent = `${currentBannerIdx + 1}/${bannersData.length} — ${item.title}`;
+
+      Array.from(dots).forEach((d, i) => {
+        d.className = `w-2.5 h-2.5 rounded-full cursor-pointer ${i === currentBannerIdx ? 'bg-[#ff1e3c]' : 'bg-[#444]'}`;
+      });
+    }
+
+    function moveBanner(dir) {
+      if (!bannersData.length) return;
+      currentBannerIdx = (currentBannerIdx + dir + bannersData.length) % bannersData.length;
+      updateSliderBanner();
+    }
+
+    function setBannerMode(mode) {
+      const sliderView = document.getElementById('bannerSliderView');
+      const gridView = document.getElementById('bannerGridView');
+      const btnS = document.getElementById('btnViewSlider');
+      const btnG = document.getElementById('btnViewGrid');
+
+      if (mode === 'slider') {
+        sliderView.classList.remove('hidden');
+        gridView.classList.add('hidden');
+        btnS.className = 'px-2 py-0.5 text-[11px] bg-[#b3001b] text-white rounded-sm cursor-pointer';
+        btnG.className = 'px-2 py-0.5 text-[11px] bg-[#1a1a24] text-[#ccc] border border-[#555] rounded-sm cursor-pointer';
+      } else {
+        sliderView.classList.add('hidden');
+        gridView.classList.remove('hidden');
+        btnG.className = 'px-2 py-0.5 text-[11px] bg-[#b3001b] text-white rounded-sm cursor-pointer';
+        btnS.className = 'px-2 py-0.5 text-[11px] bg-[#1a1a24] text-[#ccc] border border-[#555] rounded-sm cursor-pointer';
+      }
+    }
+
+    function drawVinylCover(type) {
+      const c = document.createElement('canvas');
+      c.width = 112;
+      c.height = 112;
+      c.className = 'w-full h-full block';
+      const ctx = c.getContext('2d');
+
+      if (type === 'almendra') {
+        ctx.fillStyle = '#f5f4ef';
+        ctx.fillRect(0, 0, 112, 112);
+        ctx.fillStyle = '#111';
+        ctx.font = 'bold 8px sans-serif';
+        ctx.fillText('RCA', 6, 12);
+        ctx.fillText('VIK', 90, 12);
+
+        ctx.fillStyle = '#d49aa6';
+        ctx.beginPath();
+        ctx.ellipse(56, 106, 40, 22, 0, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#e8be8c';
+        ctx.fillRect(49, 70, 14, 18);
+        ctx.beginPath();
+        ctx.ellipse(56, 52, 16, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d89aa8';
+        ctx.beginPath();
+        ctx.arc(56, 42, 17, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath();
+        ctx.arc(71, 34, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(74, 32);
+        ctx.lineTo(104, 18);
+        ctx.stroke();
+
+        ctx.fillStyle = '#222';
+        ctx.beginPath();
+        ctx.arc(50, 48, 2, 0, Math.PI * 2);
+        ctx.arc(61, 48, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8ad8ff';
+        ctx.beginPath();
+        ctx.arc(52, 55, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('ALMENDRA', 25, 106);
+      } else if (type === 'artaud') {
+        ctx.fillStyle = '#73a832';
+        ctx.fillRect(0, 0, 112, 112);
+        ctx.fillStyle = '#d9e838';
+        ctx.beginPath();
+        ctx.moveTo(15, 20);
+        ctx.lineTo(95, 12);
+        ctx.lineTo(85, 95);
+        ctx.lineTo(22, 88);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1d3309';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('PESCADO', 24, 48);
+        ctx.fillText('RABIOSO', 24, 62);
+        ctx.font = '9px monospace';
+        ctx.fillText('ARTAUD 1973', 24, 78);
+      } else if (type === 'tetsuo') {
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0, 0, 112, 112);
+        ctx.strokeStyle = '#c5c5d0';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 8; i++) {
+          ctx.strokeRect(10 + i * 5, 10 + i * 5, 92 - i * 10, 92 - i * 10);
+        }
+        ctx.fillStyle = '#ff1e3c';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText('TETSUO', 28, 56);
+        ctx.fillStyle = '#fff';
+        ctx.font = '9px monospace';
+        ctx.fillText('IRON MAN OST', 22, 70);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 112, 112);
+        g.addColorStop(0, '#140b2e');
+        g.addColorStop(0.5, '#8a1238');
+        g.addColorStop(1, '#e68a2e');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 112, 112);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(56, 56, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText('SPECTRUM', 24, 52);
+        ctx.fillStyle = '#ffd166';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('F-L-Y (1980)', 19, 68);
+      }
+      return c;
+    }
+
+  let currentTrackIdx = 0;
+    let isPlaying = false;
+    let audioCtx = null;
+    let synthInterval = null;
+    let eqInterval = null;
+    let noteStep = 0;
+    let elapsedSec = 0;
+    let realAudio = new Audio();
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const mm = String(Math.floor(total / 60)).padStart(2, '0');
+      const ss = String(total % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function initMusicAndVinyls() {
+      const shelf = document.getElementById('vinylShelf');
+      const playlist = document.getElementById('playlistContainer');
+      const eq = document.getElementById('eqVisualizer');
+      shelf.innerHTML = '';
+      playlist.innerHTML = '';
+      eq.innerHTML = '';
+      currentTrackIdx = 0;
+
+      for (let i = 0; i < 18; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'eq-bar flex-1';
+        bar.style.height = '4px';
+        eq.appendChild(bar);
+      }
+
+      tracks.forEach((tr, idx) => {
+        const col = document.createElement('div');
+        col.className = 'flex flex-col items-center gap-1.5';
+
+        const card = document.createElement('div');
+        card.className = `vinyl-card ${idx === 0 ? 'active-vinyl' : ''}`;
+        card.id = `vinyl-card-${idx}`;
+        card.onclick = () => selectTrack(idx, true);
+
+        const disc = document.createElement('div');
+        disc.className = 'vinyl-disc';
+
+        const sleeve = document.createElement('div');
+        sleeve.className = 'vinyl-sleeve';
+        if (tr.coverUrl && String(tr.coverUrl).trim() !== '') {
+          const img = document.createElement('img');
+          img.src = String(tr.coverUrl).trim();
+          img.alt = tr.title || 'Portada';
+          img.className = 'w-full h-full object-cover block';
+          sleeve.appendChild(img);
+        } else {
+          sleeve.appendChild(drawVinylCover(tr.coverType));
+        }
+
+        card.appendChild(disc);
+        card.appendChild(sleeve);
+
+        const label = document.createElement('span');
+        label.className = 'text-[11px] text-[#c9c9d4] leading-tight line-clamp-2';
+        label.textContent = tr.title;
+
+        col.appendChild(card);
+        col.appendChild(label);
+        shelf.appendChild(col);
+
+        const row = document.createElement('div');
+        row.id = `pl-row-${idx}`;
+        row.className = `px-1.5 py-1 rounded cursor-pointer flex justify-between items-center ${idx === 0 ? 'bg-[#36060f] text-white' : 'text-[#9a9aa8] hover:bg-[#181822]'}`;
+        row.onclick = () => selectTrack(idx, true);
+        row.innerHTML = `<span class="truncate pr-2">${idx + 1}. ${escapeHtml(tr.title)}</span><span class="shrink-0 text-[10px]">${escapeHtml(tr.duration)}</span>`;
+        playlist.appendChild(row);
+      });
+
+      if (tracks.length) {
+        selectTrack(0, false);
+      }
+    }
+
+    function selectTrack(idx, autoPlay = false) {
+      if (!tracks[idx]) return;
+      currentTrackIdx = idx;
+      elapsedSec = 0;
+      noteStep = 0;
+      const tr = tracks[idx];
+      const mp3File = tr.audioUrl ? String(tr.audioUrl).trim() : '';
+
+      realAudio.pause();
+      realAudio.currentTime = 0;
+      if (mp3File) {
+        realAudio.src = mp3File;
+      } else {
+        realAudio.removeAttribute('src');
+      }
+
+      document.getElementById('nowPlayingTitle').textContent = `★ ${tr.title}`;
+      document.getElementById('nowPlayingSub').textContent = tr.sub;
+      document.getElementById('trackTimer').textContent = `00:00 / ${tr.duration}`;
+
+      tracks.forEach((_, i) => {
+        const vCard = document.getElementById(`vinyl-card-${i}`);
+        const pRow = document.getElementById(`pl-row-${i}`);
+        if (vCard) vCard.classList.toggle('active-vinyl', i === idx);
+        if (pRow) {
+          pRow.className = `px-1.5 py-1 rounded cursor-pointer flex justify-between items-center ${i === idx ? 'bg-[#36060f] text-white' : 'text-[#9a9aa8] hover:bg-[#181822]'}`;
+        }
+      });
+
+      if (autoPlay) {
+        if (isPlaying) stopSynthLoops();
+        startPlayback();
+      }
+    }
+
+    function playRetroNote(freq) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = currentTrackIdx === 3 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.42);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.44);
+      } catch (e) {}
+    }
+
+    function startRetroSynth(tr) {
+      clearInterval(synthInterval);
+      synthInterval = setInterval(() => {
+        const notes = Array.isArray(tr.notes) && tr.notes.length ? tr.notes : [261.63, 329.63, 392.00];
+        const freq = notes[noteStep % notes.length];
+        playRetroNote(freq);
+        noteStep++;
+
+        if (noteStep % 2 === 0) {
+          elapsedSec++;
+          const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+          const ss = String(elapsedSec % 60).padStart(2, '0');
+          document.getElementById('trackTimer').textContent = `${mm}:${ss} / ${tr.duration}`;
+        }
+      }, 480);
+    }
+
+    function startPlayback() {
+      const tr = tracks[currentTrackIdx] || {};
+      const mp3File = tr.audioUrl ? String(tr.audioUrl).trim() : '';
+
+      isPlaying = true;
+      document.getElementById('playPauseBtn').textContent = '⏸ PAUSE';
+      document.getElementById('playerStateBadge').textContent = 'PLAYING';
+      document.getElementById('playerStateBadge').className = 'font-vt text-sm text-[#ff1e3c]';
+
+      const bars = document.getElementById('eqVisualizer').children;
+
+      if (mp3File) {
+        if (!realAudio.src || !realAudio.src.endsWith(mp3File)) {
+          realAudio.src = mp3File;
+        }
+        realAudio.play().catch(() => {
+          startRetroSynth(tr);
+        });
+        synthInterval = setInterval(() => {
+          const cur = formatTime(realAudio.currentTime);
+          const tot = Number.isFinite(realAudio.duration) && realAudio.duration > 0
+            ? formatTime(realAudio.duration)
+            : tr.duration;
+          document.getElementById('trackTimer').textContent = `${cur} / ${tot}`;
+        }, 250);
+      } else {
+        startRetroSynth(tr);
+      }
+
+      eqInterval = setInterval(() => {
+        Array.from(bars).forEach((b) => {
+          const h = Math.floor(Math.random() * 24) + 3;
+          b.style.height = `${h}px`;
+        });
+      }, 130);
+    }
+
+    realAudio.addEventListener('ended', () => {
+      nextTrack();
+    });
+
+    function stopSynthLoops() {
+      clearInterval(synthInterval);
+      clearInterval(eqInterval);
+      const bars = document.getElementById('eqVisualizer').children;
+      Array.from(bars).forEach((b) => (b.style.height = '4px'));
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        isPlaying = false;
+        realAudio.pause();
+        stopSynthLoops();
+        document.getElementById('playPauseBtn').textContent = '▶ PLAY';
+        document.getElementById('playerStateBadge').textContent = 'PAUSED';
+        document.getElementById('playerStateBadge').className = 'font-vt text-sm text-[#38ff7a]';
+      } else {
+        startPlayback();
+      }
+    }
+
+    function stopTrack() {
+      isPlaying = false;
+      realAudio.pause();
+      realAudio.currentTime = 0;
+      stopSynthLoops();
+      elapsedSec = 0;
+      document.getElementById('playPauseBtn').textContent = '▶ PLAY';
+      document.getElementById('playerStateBadge').textContent = 'STOPPED';
+      if (tracks[currentTrackIdx]) {
+        document.getElementById('trackTimer').textContent = `00:00 / ${tracks[currentTrackIdx].duration}`;
+      }
+    }
+
+    function nextTrack() {
+      if (!tracks.length) return;
+      selectTrack((currentTrackIdx + 1) % tracks.length, isPlaying);
+    }
+
+    function prevTrack() {
+      if (!tracks.length) return;
+      selectTrack((currentTrackIdx - 1 + tracks.length) % tracks.length, isPlaying);
+    }
+
+    function prevTrack() {
+      if (!tracks.length) return;
+      selectTrack((currentTrackIdx - 1 + tracks.length) % tracks.length, isPlaying);
+    }
+
+    function renderPoemButtons() {
+      const container = document.getElementById('poemButtonsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      poems.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'poem-sel-btn px-2 py-0.5 text-xs bg-[#181822] text-[#ccc] border border-[#444] rounded-sm cursor-pointer';
+        btn.textContent = p.tabLabel || `${idx + 1}. ${p.title}`;
+        btn.onclick = () => selectPoem(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectPoem(idx) {
+      const p = poems[idx];
+      if (!p) return;
+      const display = document.getElementById('poemDisplay');
+      display.innerHTML = `
+        <div class="flex justify-between items-center border-b border-dotted border-[#333] pb-1.5 mb-3">
+          <h4 class="font-bold text-[#ff4d67] text-sm">${escapeHtml(p.title)}</h4>
+          <span class="text-[11px] text-[#8a8a99]">${escapeHtml(p.date)}</span>
+        </div>
+        <pre class="whitespace-pre-wrap font-['Share_Tech_Mono'] text-xs sm:text-[13.5px] text-[#e6e6ea] leading-relaxed">${escapeHtml(p.text)}</pre>
+      `;
+
+      const btns = document.querySelectorAll('.poem-sel-btn');
+      btns.forEach((b, i) => {
+        b.className = i === idx
+          ? 'poem-sel-btn px-2 py-0.5 text-xs bg-[#b3001b] text-white rounded-sm cursor-pointer'
+          : 'poem-sel-btn px-2 py-0.5 text-xs bg-[#181822] text-[#ccc] border border-[#444] rounded-sm cursor-pointer';
+      });
+    }
+
+    function switchTab(tabName) {
+      ['poesia', 'cine', 'guestbook'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tabName);
+      });
+    }
+
+    function jumpToGuestbook() {
+      switchTab('guestbook');
+      document.getElementById('escarabajos').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    const GB_KEY = 'steinmoon_guestbook_v1';
+    const defaultEntries = [
+      {
+        alias: 'Lain_Iwakura',
+        mood: 'Present day, present time',
+        message: 'Excelente rincón en la Wired, Stein. Ese socket LGA775 todavía tiene alma.',
+        date: '04/12/2026 03:14'
+      },
+      {
+        alias: 'El_Pollo_TV7',
+        mood: 'Viendo Okupas',
+        message: 'Aguante Spinetta y los escarabajos de Santa Fe.',
+        date: '05/12/2026 22:40'
+      }
+    ];
+    function loadGuestbook() {
+      let entries = [];
+      try {
+        const raw = localStorage.getItem(GB_KEY);
+        entries = raw ? JSON.parse(raw) : defaultEntries;
+      } catch (e) {
+        entries = defaultEntries;
+      }
+      renderGuestbook(entries);
+    }
+
+    function renderGuestbook(entries) {
+      const list = document.getElementById('guestbookEntries');
+      document.getElementById('gbCount').textContent = entries.length;
+      list.innerHTML = '';
+
+      entries.forEach((entry) => {
+        const item = document.createElement('div');
+        item.className = 'bg-[#07070b] border border-dotted border-[#444] p-2.5 rounded text-xs space-y-1';
+        item.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-1 border-b border-[#222] pb-1">
+            <span class="font-bold text-[#ff6b81]">★ ${escapeHtml(entry.alias)}</span>
+            <span class="text-[11px] text-[#8a8a99]">${escapeHtml(entry.date)}</span>
+          </div>
+          ${entry.mood ? `<div class="text-[11px] text-[#38ff7a]">Mood: ${escapeHtml(entry.mood)}</div>` : ''}
+          <p class="text-[#e6e6ea] leading-relaxed">${escapeHtml(entry.message)}</p>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('guestbookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const alias = document.getElementById('gbAlias').value.trim();
+      const mood = document.getElementById('gbMood').value.trim();
+      const message = document.getElementById('gbMessage').value.trim();
+      if (!alias || !message) return;
+
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      let entries = [];
+      try {
+        const raw = localStorage.getItem(GB_KEY);
+        entries = raw ? JSON.parse(raw) : [...defaultEntries];
+      } catch (err) {
+        entries = [...defaultEntries];
+      }
+
+      entries.unshift({ alias, mood, message, date: dateStr });
+      try {
+        localStorage.setItem(GB_KEY, JSON.stringify(entries));
+      } catch (err) {}
+
+      renderGuestbook(entries);
+      e.target.reset();
+    });
+
+    function cycleMood(ev) {
+      if (!Array.isArray(moods) || moods.length === 0) return;
+      moodIdx = (moodIdx + 1) % moods.length;
+      const box = document.getElementById('moodDisplay')
+        || ev?.target?.parentElement?.querySelector('span');
+      if (box) {
+        box.innerHTML = `<strong class="text-[#ff1e3c]">Mood:</strong> ${escapeHtml(moods[moodIdx])}`;
+      }
+    }
+
+    function openRetroModal(type) {
+      const modal = document.getElementById('retroModal');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+
+      if (type === 'friend') {
+        title.textContent = 'SPACEHEY_NET // SOLICITUD DE AMISTAD';
+        body.innerHTML = `
+          <p class="text-[#38ff7a] font-bold">✔ Señal transmitida a ᨵ . 𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</p>
+          <p>Tu nodo quedó registrado en la lista de contactos de Mirko. Bienvenido a la frecuencia nocturna de Santa Fe.</p>
+        `;
+      } else if (type === 'message') {
+        title.textContent = 'NAVI_MAIL // MENSAJE DIRECTO';
+        body.innerHTML = `
+          <p>Podés dejar un mensaje público en la pestaña <strong>Libro de Visitas</strong> o transmitir tu frecuencia por correo:</p>
+          <div class="bg-[#08080c] border border-dotted border-[#b3001b] p-2 text-xs text-[#ff8fa0]">
+            daemoon@moonmoon.wired.ar
+          </div>
+        `;
+      } else if (type === 'anthology') {
+        title.textContent = 'ANTOLOGÍA // CUADERNO DE QUITINA Y ÓXIDO';
+        body.innerHTML = `
+          <p class="italic text-[#ff8fa0]">"Todo insecto guarda bajo sus élitros el mapa de una ciudad que todavía no fue fundada."</p>
+          <p>Explorá la sección inferior <strong>Versos, poemas y escarabajos</strong> para leer los manuscritos completos.</p>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRetroModal() {
+      const modal = document.getElementById('retroModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function refreshAllWiredSections() {
+      applyAdminDataToPage();
+      drawLainCRT();
+      initBanners();
+      initMusicAndVinyls();
+      renderPoemButtons();
+      selectPoem(0);
+      loadGuestbook();
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshAllWiredSections);
+    window.addEventListener('storage', (ev) => {
+      if (!ev.key || Object.values(ADMIN_KEYS).includes(ev.key)) {
+        refreshAllWiredSections();
+      }
+    });
+  </script>
+</body>
+</html>

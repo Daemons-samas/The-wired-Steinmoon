@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Wired // ADMIN_PANEL [Steinmoon]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #050507;
+      --crimson: #b3001b;
+      --crimson-bright: #ff1e3c;
+      --bone: #e6e6ea;
+      --crt-green: #38ff7a;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--crimson) var(--bg-void);
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--bone);
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      background-image:
+        radial-gradient(rgba(179, 0, 27, 0.08) 1px, transparent 0),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .font-vt { font-family: 'VT323', monospace; }
+
+    .retro-box {
+      background: linear-gradient(180deg, #0e0e13 0%, #09090d 100%);
+      border: 1px dashed var(--crimson);
+      box-shadow: 4px 4px 0px rgba(179, 0, 27, 0.35);
+      border-radius: 4px;
+    }
+
+    .retro-header {
+      background: linear-gradient(90deg, #42040e 0%, #8a0015 55%, #2a040a 100%);
+      border-bottom: 1px dotted var(--crimson-bright);
+      color: var(--bone);
+      padding: 6px 12px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .win98-btn {
+      background: #17171f;
+      color: var(--bone);
+      border-top: 2px solid #4a4a5e;
+      border-left: 2px solid #4a4a5e;
+      border-right: 2px solid #040406;
+      border-bottom: 2px solid #040406;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+
+    .win98-btn:hover {
+      background: #2b070e;
+      border-top-color: var(--crimson-bright);
+      border-left-color: var(--crimson-bright);
+      color: #fff;
+    }
+
+    .admin-tab {
+      background: #121218;
+      border: 1px dashed #555;
+      color: #8a8a99;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .admin-tab.active {
+      background: #36050d;
+      border: 1px solid var(--crimson-bright);
+      border-bottom-color: #0e0e13;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .wired-input, .wired-textarea, .wired-select {
+      width: 100%;
+      background: #07070b;
+      border: 1px solid #3c3c4c;
+      color: #e6e6ea;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .wired-input:focus, .wired-textarea:focus, .wired-select:focus {
+      border-color: var(--crimson-bright);
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+
+  <!-- PANTALLA DE ACCESO -->
+  <div id="loginScreen" class="max-w-md mx-auto mt-14 retro-box overflow-hidden">
+    <div class="retro-header text-xs sm:text-sm">
+      <span>🔒 WIRED_ROOT // AUTENTICACIÓN</span>
+      <span class="text-[#38ff7a] font-vt text-base">TTY0</span>
+    </div>
+    <form id="loginForm" class="p-5 space-y-4">
+      <p class="text-xs text-[#b9b9c7] leading-relaxed">
+        Acceso restringido al panel de control de <strong class="text-white">ᨵ . 𝐒𝐭𝐞𝐢𝐧𝐦𝐨𝐨𝐧</strong>. Ingresá tu clave para editar el contenido de la página.
+      </p>
+      <div>
+        <label class="block text-xs text-[#ff6b81] mb-1">CLAVE DE ACCESO:</label>
+        <input type="password" id="passInput" required placeholder="••••••••" class="wired-input" />
+      </div>
+      <p id="loginError" class="text-xs text-[#ff1e3c] hidden">✖ Clave incorrecta. Acceso denegado.</p>
+      <div class="flex items-center justify-between pt-1">
+        <div class="flex gap-3">
+          <a href="Index.html" class="text-xs text-[#ff6b81] hover:text-white underline">← Volver a Index.html</a>
+          <a href="Index.html" class="text-xs text-[#8a8a99] hover:text-white underline">Index.html</a>
+        </div>
+        <button type="submit" class="win98-btn font-bold text-[#ff4d67]">Entrar al panel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="adminPanel" class="max-w-[980px] mx-auto hidden space-y-4">
+
+    <header class="retro-box p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 bg-[#b3001b] text-white font-vt text-xl rounded-sm">The Wired</span>
+        <span class="text-sm font-bold">PANEL DE CONTROL // <span class="text-[#ff1e3c]">STEINMOON</span></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="Index.html" class="win98-btn font-bold text-[#ff6b81]">👁️ Ver Index.html</a>
+        <button onclick="exportBackup()" class="win98-btn">💾 Exportar JSON</button>
+        <label class="win98-btn cursor-pointer">
+          📂 Importar JSON
+          <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
+        </label>
+        <button onclick="resetAllDefaults()" class="win98-btn text-[#ff8fa0]">♻️ Restaurar base</button>
+        <button onclick="logoutAdmin()" class="win98-btn">🚪 Salir</button>
+      </div>
+    </header>
+
+    <div id="toastMsg" class="hidden bg-[#092412] border border-[#38ff7a] text-[#38ff7a] px-3 py-2 rounded text-xs"></div>
+
+    <div class="retro-box overflow-hidden">
+      <div class="bg-[#0a0a0e] border-b border-dashed border-[#b3001b] px-3 pt-2 flex flex-wrap gap-1">
+        <button id="atab-general" onclick="switchAdminTab('general')" class="admin-tab active">📡 Transmisión &amp; Mood</button>
+        <button id="atab-blurbs" onclick="switchAdminTab('blurbs')" class="admin-tab">🕷️ Sobre mí &amp; Blurbs</button>
+        <button id="atab-music" onclick="switchAdminTab('music')" class="admin-tab">🎧 Audacious &amp; Vinilos</button>
+        <button id="atab-specs" onclick="switchAdminTab('specs')" class="admin-tab">🖥️ Taller &amp; Specs</button>
+        <button id="atab-banners" onclick="switchAdminTab('banners')" class="admin-tab">🎞️ Colección de Banners</button>
+        <button id="atab-poems" onclick="switchAdminTab('poems')" class="admin-tab">🪲 Archivo Literario</button>
+      </div>
+
+      <div class="p-4 space-y-4">
+
+        <!-- 1. TRANSMISIÓN & MOOD -->
+        <section id="apanel-general" class="space-y-4">
+          <div>
+            <label class="block text-xs text-[#ff6b81] font-bold mb-1">TEXTO DE TRANSMISIÓN (MARQUEE SUPERIOR):</label>
+            <textarea id="cfgMarquee" rows="2" class="wired-textarea"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#ff6b81] font-bold mb-1">MOOD ACTUAL (AL ENTRAR A LA PÁGINA):</label>
+              <input type="text" id="cfgCurrentMood" class="wired-input" placeholder="Ej. Comiendo milanesa de soja 🍽️" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#ff6b81] font-bold mb-1">LISTA DE MOODS (UNO POR LÍNEA AL TOCAR [CAMBIAR]):</label>
+              <textarea id="cfgMoodsList" rows="5" class="wired-textarea"></textarea>
+            </div>
+          </div>
+          <button onclick="saveGeneralConfig()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Transmisión y Mood</button>
+        </section>
+
+        <!-- 2. SOBRE MÍ -->
+        <section id="apanel-blurbs" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs text-[#ff6b81] font-bold mb-1">SOBRE MÍ (SEPARÁ PÁRRAFOS CON UNA LÍNEA EN BLANCO):</label>
+            <textarea id="cfgAboutMe" rows="6" class="wired-textarea"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-[#ff6b81] font-bold mb-1">QUIÉN ME GUSTARÍA CONOCER:</label>
+            <textarea id="cfgWhoToMeet" rows="4" class="wired-textarea"></textarea>
+          </div>
+          <button onclick="saveBlurbsConfig()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Blurbs</button>
+        </section>
+
+        <!-- 3. CANCIONES EN AUDACIOUS & VINILOS -->
+        <section id="apanel-music" class="hidden space-y-4">
+          <div class="border border-dotted border-[#444] p-3 rounded bg-[#07070b] space-y-3">
+            <div class="text-xs font-bold text-[#ff6b81]">AGREGAR NUEVA CANCIÓN / VINILO:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="newTrackTitle" placeholder="Título (ej. Luis Alberto Spinetta - Bajan)" class="wired-input" />
+              <input type="text" id="newTrackSub" placeholder="Subtítulo / Álbum / Año" class="wired-input" />
+              <input type="text" id="newTrackDur" placeholder="Duración (ej. 03:20)" value="03:30" class="wired-input" />
+              <select id="newTrackCover" class="wired-select">
+                <option value="spectrum">Portada base: Spectrum / Synth</option>
+                <option value="almendra">Portada base: Almendra</option>
+                <option value="artaud">Portada base: Artaud</option>
+                <option value="tetsuo">Portada base: Tetsuo Industrial</option>
+              </select>
+              <input type="text" id="newTrackCoverUrl" placeholder="Ruta local o URL de tapa (ej. img/tapa.jpg)" class="wired-input" />
+              <label class="win98-btn justify-center cursor-pointer">
+                📁 Subir tapa desde PC
+                <input type="file" accept="image/*" onchange="handleNewFile(event, 'newTrackCoverUrl')" class="hidden" />
+              </label>
+            </div>
+            <button onclick="addTrackItem()" class="win98-btn font-bold text-[#ff4d67]">➕ Sumar canción</button>
+          </div>
+
+          <div id="tracksEditorList" class="space-y-2"></div>
+          <button onclick="saveTracksList()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Cambios en Música y Vinilos</button>
+        </section>
+
+        <!-- 4. TALLER & SPECS -->
+        <section id="apanel-specs" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="newSpecLabel" placeholder="Etiqueta (ej. GPU o Terrario)" class="wired-input" />
+            <input type="text" id="newSpecValue" placeholder="Valor / Descripción" class="wired-input sm:col-span-2" />
+          </div>
+          <button onclick="addSpecItem()" class="win98-btn font-bold text-[#ff4d67]">➕ Sumar línea de Spec</button>
+
+          <div id="specsEditorList" class="space-y-2"></div>
+          <button onclick="saveSpecsList()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Taller &amp; Specs</button>
+        </section>
+
+        <!-- 5. COLECCIÓN DE BANNERS -->
+        <section id="apanel-banners" class="hidden space-y-4">
+          <div class="border border-dotted border-[#444] p-3 rounded bg-[#07070b] space-y-3">
+            <div class="text-xs font-bold text-[#ff6b81]">AGREGAR NUEVO BANNER (IMAGEN PROPIA O ESTILO 2000s):</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="newBannerTitle" placeholder="Título descriptivo (ej. Evangelion - Unit 01)" class="wired-input" />
+              <input type="text" id="newBannerLogo" placeholder="Texto grande del banner (si no usás imagen)" class="wired-input" />
+              <input type="text" id="newBannerSub" placeholder="Subtítulo / frase secundaria" class="wired-input" />
+              <select id="newBannerStyle" class="wired-select">
+                <option value="gothic">Estilo: Gótico / Carmesí</option>
+                <option value="slash">Estilo: Slash Rojo</option>
+                <option value="wired">Estilo: Wired Azul CRT</option>
+                <option value="vhs">Estilo: Archivo VHS</option>
+                <option value="pixel">Estilo: Verde Fósforo</option>
+              </select>
+              <input type="text" id="newBannerImgUrl" placeholder="Ruta local o URL de imagen/GIF (ej. img/banner.gif)" class="wired-input" />
+              <label class="win98-btn justify-center cursor-pointer">
+                📁 Subir banner desde PC
+                <input type="file" accept="image/*" onchange="handleNewFile(event, 'newBannerImgUrl')" class="hidden" />
+              </label>
+              <div class="flex items-center gap-2 text-xs sm:col-span-2">
+                <span>Color base:</span>
+                <input type="color" id="newBannerBg1" value="#5c0009" class="bg-transparent cursor-pointer" />
+                <span>Acento:</span>
+                <input type="color" id="newBannerAccent" value="#ff2a3c" class="bg-transparent cursor-pointer" />
+              </div>
+            </div>
+            <button onclick="addBannerItem()" class="win98-btn font-bold text-[#ff4d67]">➕ Sumar banner</button>
+          </div>
+
+          <div id="bannersEditorList" class="space-y-2"></div>
+          <button onclick="saveBannersList()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Colección de Banners</button>
+        </section>
+
+        <!-- 6. ARCHIVO LITERARIO -->
+        <section id="apanel-poems" class="hidden space-y-4">
+          <div class="border border-dotted border-[#444] p-3 rounded bg-[#07070b] space-y-2.5">
+            <div class="text-xs font-bold text-[#ff6b81]">AGREGAR NUEVO POEMA / FRAGMENTO:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="newPoemTitle" placeholder="Título (ej. IV. Escarabajo de Estaño)" class="wired-input" />
+              <input type="text" id="newPoemDate" placeholder="Fecha o nota (ej. Diciembre 2026)" class="wired-input" />
+            </div>
+            <textarea id="newPoemText" rows="4" placeholder="Escribí el poema o fragmento..." class="wired-textarea"></textarea>
+            <button onclick="addPoemItem()" class="win98-btn font-bold text-[#ff4d67]">➕ Sumar al Archivo Literario</button>
+          </div>
+
+          <div id="poemsEditorList" class="space-y-2"></div>
+          <button onclick="savePoemsList()" class="win98-btn font-bold text-[#38ff7a]">💾 Guardar Archivo Literario</button>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = 'wired2026';
+
+    const KEYS = {
+      cfg: 'steinmoon_site_config_v1',
+      tracks: 'steinmoon_tracks_v1',
+      banners: 'steinmoon_banners_v1',
+      poems: 'steinmoon_poems_v1'
+    };
+
+    const DEFAULTS = {
+      cfg: {
+        marquee: '✦ «La esencia del gobierno totalitario, y quizá la naturaleza de toda burocracia, es transformar a los hombres en funcionarios y meros engranajes...» — Hannah Arendt   ✦   «Explicar con palabras de este mundo que partió de mí un barco llevándome.» — Alejandra Pizarnik   ✦   Present day, present time... HAHAHA! 🪲⚡',
+        currentMood: 'Surrealista / Nocturno 🪲',
+        moods: [
+          'Surrealista / Nocturno 🪲',
+          'Soldando capacitores ⚡',
+          'Perdido en la Wired 🖥️',
+          'Escuchando a Spinetta 🎸',
+          'Modo Tetsuo: Metal & Estática 🔩'
+        ],
+        aboutMe: 'Buenas. Soy Mirko (a veces Steinmoon, a veces un proceso fantasma corriendo en segundo plano). Estudio Ingeniería en Informática en Santa Fe, pero paso la mitad de la noche desarmando hardware viejo de la era LGA775 y la otra mitad escribiendo poesía surrealista sobre insectos quitinosos, carne de metal y ciudades que se oxidan bajo la lluvia.\n\nMe obsesiona la estética del cine cyberpunk japonés de los 80/90 (Shinya Tsukamoto, Tetsuo: The Iron Man, 964 Pinocchio), los experimentos especulativos de Dougal Dixon, la lucidez afilada de Alejandra Pizarnik y Borges, y la crudeza callejera de clásicos argentinos como Okupas en pantalla de tubo.',
+        whoToMeet: 'Gente que todavía extrañe la internet artesanal antes de que todo se volviera tres aplicaciones grises; coleccionistas de chatarra electrónica, lectores de filosofía rara (Stirner, Arendt), fanáticos del rock nacional setentoso (Spinetta, Almendra, Pescado Rabioso), entusiastas de los isópodos y cualquiera que aprecie un buen GIF con franja brillante de foro del 2006.',
+        specs: [
+          { label: 'OS', value: 'Debian 13 (Trixie) x86_64' },
+          { label: 'DE', value: 'MATE Desktop (Retro Dark)' },
+          { label: 'Board', value: 'ASRock G41C-S (LGA775)' },
+          { label: 'CPU', value: 'Intel Pentium E5700 @ 3.01GHz' },
+          { label: 'RAM', value: '4GB DDR2 Dual-Channel' },
+          { label: 'Banco', value: 'Cautín, capacitores, placas muertas & soldadura estaño' },
+          { label: 'Bioma', value: 'Terrario sellado con isópodos & musgo autóctono 🪲' }
+        ]
+      },
+      tracks: [
+        { title: 'Spectrum - F-L-Y (1980)', sub: 'Tema Oculto • Brass Funk / City Pop', duration: '03:42', notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63], coverType: 'spectrum', coverUrl: '' },
+        { title: 'Almendra - Muchacha (Ojos de Papel)', sub: 'Luis Alberto Spinetta • RCA Vik (1969)', duration: '03:08', notes: [293.66, 369.99, 440.00, 329.63, 293.66, 220.00], coverType: 'almendra', coverUrl: '' },
+        { title: 'Pescado Rabioso - Cantata de Puentes Amarillos', sub: 'Artaud • Spinetta (1973)', duration: '09:12', notes: [329.63, 392.00, 493.88, 587.33, 493.88, 392.00], coverType: 'artaud', coverUrl: '' },
+        { title: 'Chu Ishikawa - Tetsuo (Iron Man OST)', sub: 'Industrial / Percusión Metálica (1989)', duration: '04:15', notes: [110.00, 116.54, 110.00, 146.83, 110.00, 103.83], coverType: 'tetsuo', coverUrl: '' }
+      ],
+      banners: [
+        { id: 'hellsing', title: 'Hellsing — "The Bird of the Hermes is my name..."', bg1: '#5c0009', bg2: '#0d0002', accent: '#ff2a3c', logo: 'HELLSING', sub: 'The Bird of the Hermes is my name, eating my wings to make me tame.', style: 'gothic', imageUrl: '' },
+        { id: 'akame', title: 'Akame ga Kill! — Teigu Murasame', bg1: '#7a061c', bg2: '#140206', accent: '#ff4769', logo: 'AKAME GA KILL!', sub: 'ELIMINATE THE CORRUPTION // NIGHT RAID', style: 'slash', imageUrl: '' },
+        { id: 'lain', title: 'Serial Experiments Lain — Wired Protocol', bg1: '#10243e', bg2: '#050912', accent: '#6ec3ff', logo: 'serial experiments lain', sub: 'Close the world, open the nExt // Layer 07', style: 'wired', imageUrl: '' },
+        { id: 'okupas', title: 'Okupas (2000) — Emisión Archivo Canal 7', bg1: '#3b352c', bg2: '#14120f', accent: '#d9c39e', logo: 'OKUPAS [TV7]', sub: '“¿Qué hacés, pollo?” // Buenos Aires 2000 • Cinta VHS', style: 'vhs', imageUrl: '' },
+        { id: 'inuyasha', title: 'InuYasha — Sengoku Jidai', bg1: '#492569', bg2: '#160b24', accent: '#ff9d3b', logo: 'INUYASHA', sub: 'Fragmentos de la Perla de Shikon', style: 'classic', imageUrl: '' },
+        { id: 'devilman', title: 'Devilman Crybaby — Sabbath', bg1: '#6e0707', bg2: '#09090b', accent: '#ffffff', logo: 'DEVILMAN crybaby', sub: 'N SERIE // El amor existe, no hay nada más', style: 'devil', imageUrl: '' },
+        { id: 'chainsaw', title: 'Chainsaw Man — Pochita & Denji', bg1: '#e85d9e', bg2: '#2d7ea8', accent: '#ffd23f', logo: 'CHAINSAW MAN', sub: 'PUBLIC SAFETY DEVIL HUNTERS // DIVISION 4', style: 'chainsaw', imageUrl: '' },
+        { id: 'ragnarok', title: 'Record of Ragnarok — Shuumatsu no Valkyrie', bg1: '#4f3a3a', bg2: '#1a1524', accent: '#ff3b3b', logo: 'RECORD OF RAGNAROK', sub: '終末のワルキューレ // Dioses vs. Humanidad', style: 'ragnarok', imageUrl: '' },
+        { id: 'abandoned', title: 'Abandoned Hope — Pixel Stamp', bg1: '#1d6e17', bg2: '#0c290a', accent: '#7aff6e', logo: 'Abandoned Hope', sub: '>> SYSTEM_DECAY // GREEN_PHOSPHOR_01', style: 'pixel', imageUrl: '' }
+      ],
+      poems: [
+        { title: 'I. Taxonomía de la Quitina', date: 'Santa Fe — Otoño', text: 'Bajo la corteza húmeda del lapacho\nduerme el coleóptero como un diodo antiguo:\nblindaje de obsidiana y cobre,\nantenas que miden la frecuencia del rocío.\n\nNo pide permiso al reloj ni al imperio;\nsolo mastica la madera muerta\ny guarda en su tórax la geometría exacta\nde todo lo que sobrevive al incendio.' },
+        { title: 'II. Estaño y Nervio', date: '02:47 AM // Banco de Trabajo', text: 'El cautín humea resina de pino\nsobre las pistas verdes de una placa G41.\nUn capacitor hinchado es un corazón cansado\nque todavía recuerda el pulso de 2009.\n\nSoldar es suturar la memoria de las máquinas:\ndarles otra noche de fósforo blanco\nantes de que el silencio las vuelva polvo.' },
+        { title: 'III. Carta desde la Wired', date: 'Frecuencia Fantasma', text: 'Nos dijeron que el cuerpo era el límite,\npero la noche tiene cables que cruzan el río\ny monitores donde la estática respira.\n\nSi lees esto en una pantalla cansada,\nya formás parte del mismo circuito.' }
+      ]
+    };
+
+    let stateCfg = null;
+    let stateTracks = [];
+    let stateBanners = [];
+    let statePoems = [];
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = `✔ ${msg}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function handleNewFile(event, targetInputId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(targetInputId).value = reader.result;
+        showToast(`Imagen cargada: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleItemFile(event, listType, idx, prop) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (listType === 'track') {
+          stateTracks[idx][prop] = reader.result;
+          renderTracksEditor();
+        } else if (listType === 'banner') {
+          stateBanners[idx][prop] = reader.result;
+          renderBannersEditor();
+        }
+        showToast(`Imagen asignada: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('passInput').value;
+      if (val === ADMIN_PASS) {
+        sessionStorage.setItem('wired_admin_auth', '1');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        initEditors();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('wired_admin_auth');
+      location.reload();
+    }
+
+    function switchAdminTab(tab) {
+      ['general', 'blurbs', 'music', 'specs', 'banners', 'poems'].forEach((t) => {
+        document.getElementById(`apanel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`atab-${t}`).classList.toggle('active', t === tab);
+      });
+    }
+
+    function initEditors() {
+      stateCfg = readJson(KEYS.cfg, DEFAULTS.cfg);
+      stateTracks = readJson(KEYS.tracks, DEFAULTS.tracks);
+      stateBanners = readJson(KEYS.banners, DEFAULTS.banners);
+      statePoems = readJson(KEYS.poems, DEFAULTS.poems);
+
+      document.getElementById('cfgMarquee').value = stateCfg.marquee || '';
+      document.getElementById('cfgCurrentMood').value = stateCfg.currentMood || '';
+      document.getElementById('cfgMoodsList').value = (stateCfg.moods || []).join('\n');
+      document.getElementById('cfgAboutMe').value = stateCfg.aboutMe || '';
+      document.getElementById('cfgWhoToMeet').value = stateCfg.whoToMeet || '';
+
+      renderTracksEditor();
+      renderSpecsEditor();
+      renderBannersEditor();
+      renderPoemsEditor();
+    }
+
+    function saveGeneralConfig() {
+      const currentMood = document.getElementById('cfgCurrentMood').value.trim();
+      const moods = document.getElementById('cfgMoodsList').value
+        .split('\n').map((x) => x.trim()).filter(Boolean);
+
+      if (currentMood && !moods.includes(currentMood)) {
+        moods.unshift(currentMood);
+      }
+
+      stateCfg.marquee = document.getElementById('cfgMarquee').value.trim();
+      stateCfg.currentMood = currentMood || moods[0] || 'Surrealista / Nocturno 🪲';
+      stateCfg.moods = moods;
+      document.getElementById('cfgMoodsList').value = moods.join('\n');
+      saveJson(KEYS.cfg, stateCfg);
+      showToast('Transmisión y Mood guardados.');
+    }
+
+    function saveBlurbsConfig() {
+      stateCfg.aboutMe = document.getElementById('cfgAboutMe').value;
+      stateCfg.whoToMeet = document.getElementById('cfgWhoToMeet').value;
+      saveJson(KEYS.cfg, stateCfg);
+      showToast('Blurbs guardados.');
+    }
+
+    function renderTracksEditor() {
+      const box = document.getElementById('tracksEditorList');
+      box.innerHTML = '';
+      stateTracks.forEach((tr, i) => {
+        const row = document.createElement('div');
+        row.className = 'border border-dotted border-[#3a3a4a] p-2.5 rounded bg-[#07070b] space-y-2';
+        row.innerHTML = `
+          <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+              <input type="text" value="${esc(tr.title)}" onchange="stateTracks[${i}].title=this.value" class="wired-input" placeholder="Título" />
+              <input type="text" value="${esc(tr.sub)}" onchange="stateTracks[${i}].sub=this.value" class="wired-input" placeholder="Subtítulo" />
+              <input type="text" value="${esc(tr.duration)}" onchange="stateTracks[${i}].duration=this.value" class="wired-input" placeholder="Duración" />
+            </div>
+            <button onclick="stateTracks.splice(${i},1);renderTracksEditor();" class="win98-btn text-[#ff4d67] shrink-0">🗑️ Quitar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex gap-2 items-center">
+              <input type="text" value="${esc(tr.coverUrl || '')}" onchange="stateTracks[${i}].coverUrl=this.value" class="wired-input" placeholder="Ruta local o URL de tapa (ej. img/album.jpg)" />
+              <label class="win98-btn shrink-0 cursor-pointer">
+                📁 Subir tapa
+                <input type="file" accept="image/*" onchange="handleItemFile(event,'track',${i},'coverUrl')" class="hidden" />
+              </label>
+            </div>
+            <input type="text" value="${esc(tr.audioUrl || '')}" onchange="stateTracks[${i}].audioUrl=this.value" class="wired-input" placeholder="Archivo MP3 (ej. tema.mp3)" />
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addTrackItem() {
+      const title = document.getElementById('newTrackTitle').value.trim();
+      const sub = document.getElementById('newTrackSub').value.trim() || 'Archivo Wired';
+      const duration = document.getElementById('newTrackDur').value.trim() || '03:00';
+      const coverType = document.getElementById('newTrackCover').value;
+      const coverUrl = document.getElementById('newTrackCoverUrl').value.trim();
+      if (!title) return;
+      stateTracks.push({
+        title,
+        sub,
+        duration,
+        coverType,
+        coverUrl,
+        notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63]
+      });
+      document.getElementById('newTrackTitle').value = '';
+      document.getElementById('newTrackSub').value = '';
+      document.getElementById('newTrackCoverUrl').value = '';
+      renderTracksEditor();
+    }
+
+    function saveTracksList() {
+      saveJson(KEYS.tracks, stateTracks);
+      showToast('Canciones y vinilos guardados.');
+    }
+
+    function renderSpecsEditor() {
+      const box = document.getElementById('specsEditorList');
+      box.innerHTML = '';
+      (stateCfg.specs || []).forEach((sp, i) => {
+        const row = document.createElement('div');
+        row.className = 'border border-dotted border-[#3a3a4a] p-2 rounded bg-[#07070b] flex flex-col sm:flex-row gap-2 items-center justify-between';
+        row.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+            <input type="text" value="${esc(sp.label)}" onchange="stateCfg.specs[${i}].label=this.value" class="wired-input" />
+            <input type="text" value="${esc(sp.value)}" onchange="stateCfg.specs[${i}].value=this.value" class="wired-input sm:col-span-2" />
+          </div>
+          <button onclick="stateCfg.specs.splice(${i},1);renderSpecsEditor();" class="win98-btn text-[#ff4d67] shrink-0">🗑️ Quitar</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addSpecItem() {
+      const label = document.getElementById('newSpecLabel').value.trim();
+      const value = document.getElementById('newSpecValue').value.trim();
+      if (!label || !value) return;
+      stateCfg.specs = stateCfg.specs || [];
+      stateCfg.specs.push({ label, value });
+      document.getElementById('newSpecLabel').value = '';
+      document.getElementById('newSpecValue').value = '';
+      renderSpecsEditor();
+    }
+
+    function saveSpecsList() {
+      saveJson(KEYS.cfg, stateCfg);
+      showToast('Taller & Specs guardados.');
+    }
+
+    function renderBannersEditor() {
+      const box = document.getElementById('bannersEditorList');
+      box.innerHTML = '';
+      stateBanners.forEach((b, i) => {
+        const row = document.createElement('div');
+        row.className = 'border border-dotted border-[#3a3a4a] p-2.5 rounded bg-[#07070b] space-y-2';
+        row.innerHTML = `
+          <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+              <input type="text" value="${esc(b.title)}" onchange="stateBanners[${i}].title=this.value" class="wired-input" placeholder="Título" />
+              <input type="text" value="${esc(b.logo)}" onchange="stateBanners[${i}].logo=this.value" class="wired-input" placeholder="Texto principal" />
+              <input type="text" value="${esc(b.sub)}" onchange="stateBanners[${i}].sub=this.value" class="wired-input" placeholder="Subtítulo" />
+            </div>
+            <button onclick="stateBanners.splice(${i},1);renderBannersEditor();" class="win98-btn text-[#ff4d67] shrink-0">🗑️ Quitar</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 items-center">
+            <input type="text" value="${esc(b.imageUrl || '')}" onchange="stateBanners[${i}].imageUrl=this.value" class="wired-input" placeholder="Ruta local o URL de imagen/GIF (ej. img/banner.gif)" />
+            <label class="win98-btn shrink-0 cursor-pointer">
+              📁 Subir imagen
+              <input type="file" accept="image/*" onchange="handleItemFile(event,'banner',${i},'imageUrl')" class="hidden" />
+            </label>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addBannerItem() {
+      const title = document.getElementById('newBannerTitle').value.trim();
+      const logo = document.getElementById('newBannerLogo').value.trim();
+      const sub = document.getElementById('newBannerSub').value.trim() || 'WIRED_BANNER';
+      const style = document.getElementById('newBannerStyle').value;
+      const bg1 = document.getElementById('newBannerBg1').value;
+      const accent = document.getElementById('newBannerAccent').value;
+      const imageUrl = document.getElementById('newBannerImgUrl').value.trim();
+      if (!title && !imageUrl) return;
+      stateBanners.push({
+        id: 'banner_' + Date.now(),
+        title: title || logo || 'Banner',
+        logo: logo || title || 'BANNER',
+        sub,
+        style,
+        bg1,
+        bg2: '#09090d',
+        accent,
+        imageUrl
+      });
+      document.getElementById('newBannerTitle').value = '';
+      document.getElementById('newBannerLogo').value = '';
+      document.getElementById('newBannerSub').value = '';
+      document.getElementById('newBannerImgUrl').value = '';
+      renderBannersEditor();
+    }
+
+    function saveBannersList() {
+      saveJson(KEYS.banners, stateBanners);
+      showToast('Colección de banners guardada.');
+    }
+
+    function renderPoemsEditor() {
+      const box = document.getElementById('poemsEditorList');
+      box.innerHTML = '';
+      statePoems.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'border border-dotted border-[#3a3a4a] p-2.5 rounded bg-[#07070b] space-y-2';
+        row.innerHTML = `
+          <div class="flex flex-col sm:flex-row gap-2 justify-between">
+            <input type="text" value="${esc(p.title)}" onchange="statePoems[${i}].title=this.value" class="wired-input" placeholder="Título" />
+            <input type="text" value="${esc(p.date)}" onchange="statePoems[${i}].date=this.value" class="wired-input" placeholder="Fecha/Nota" />
+            <button onclick="statePoems.splice(${i},1);renderPoemsEditor();" class="win98-btn text-[#ff4d67] shrink-0">🗑️ Quitar</button>
+          </div>
+          <textarea rows="3" onchange="statePoems[${i}].text=this.value" class="wired-textarea">${esc(p.text)}</textarea>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addPoemItem() {
+      const title = document.getElementById('newPoemTitle').value.trim();
+      const date = document.getElementById('newPoemDate').value.trim() || 'Santa Fe';
+      const text = document.getElementById('newPoemText').value;
+      if (!title || !text.trim()) return;
+      statePoems.push({ title, date, text });
+      document.getElementById('newPoemTitle').value = '';
+      document.getElementById('newPoemDate').value = '';
+      document.getElementById('newPoemText').value = '';
+      renderPoemsEditor();
+    }
+
+    function savePoemsList() {
+      saveJson(KEYS.poems, statePoems);
+      showToast('Archivo literario guardado.');
+    }
+
+    function exportBackup() {
+      const payload = {
+        cfg: readJson(KEYS.cfg, DEFAULTS.cfg),
+        tracks: readJson(KEYS.tracks, DEFAULTS.tracks),
+        banners: readJson(KEYS.banners, DEFAULTS.banners),
+        poems: readJson(KEYS.poems, DEFAULTS.poems)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'steinmoon-wired-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado.');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.cfg) saveJson(KEYS.cfg, data.cfg);
+          if (Array.isArray(data.tracks)) saveJson(KEYS.tracks, data.tracks);
+          if (Array.isArray(data.banners)) saveJson(KEYS.banners, data.banners);
+          if (Array.isArray(data.poems)) saveJson(KEYS.poems, data.poems);
+          initEditors();
+          showToast('JSON importado y guardado.');
+        } catch (err) {
+          alert('Archivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllDefaults() {
+      if (!confirm('¿Querés restaurar todos los datos a los valores originales?')) return;
+      localStorage.removeItem(KEYS.cfg);
+      localStorage.removeItem(KEYS.tracks);
+      localStorage.removeItem(KEYS.banners);
+      localStorage.removeItem(KEYS.poems);
+      initEditors();
+      showToast('Valores originales restaurados.');
+    }
+
+    if (sessionStorage.getItem('wired_admin_auth') === '1') {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      initEditors();
+    }
+  </script>
+  <section id="caja-blogs" style="background:#0d0d13; border:1px solid #38384a; padding:14px; margin:16px 0; color:#e4e4ec; font-family:'Courier New', Courier, monospace;">
+  <div style="background:#2b060e; border-bottom:1px solid #b3001b; padding:6px 10px; margin:-14px -14px 14px -14px; font-weight:bold; color:#ff8fa0; display:flex; justify-content:space-between; align-items:center;">
+    <span>📝 Gestión de Blogs (SpaceHey / Nuevas entradas)</span>
+    <span id="adminBlogCount" style="font-size:12px; color:#38ff7a;">0 entradas</span>
+  </div>
+
+  <form id="blogAdminForm" onsubmit="saveBlogEntry(event)" style="display:grid; gap:10px;">
+    <input type="hidden" id="blogEditId" value="" />
+
+    <div>
+      <label for="blogTitleInput" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
+        Nombre / Título del blog *
+      </label>
+      <input
+        type="text"
+        id="blogTitleInput"
+        required
+        placeholder="Ej: Inventio Fortunata: los misterios del viejo Ártico"
+        style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 9px; font-family:inherit;"
+      />
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+      <div>
+        <label for="blogCategorySelect" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
+          Sección / Categoría *
+        </label>
+        <select
+          id="blogCategorySelect"
+          style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 9px; font-family:inherit;"
+        >
+          <option value="Personal">Personal</option>
+          <option value="Cine y TV">Cine y TV</option>
+          <option value="Casos Raros">Casos Raros</option>
+          <option value="Datos sin indexar">Datos sin indexar</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="blogDateInput" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
+          Fecha
+        </label>
+        <input
+          type="text"
+          id="blogDateInput"
+          placeholder="Ej: 2026-11-28 o 07/12/2026"
+          style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 9px; font-family:inherit;"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="blogHtmlInput" style="display:block; font-size:12px; color:#b8b8cc; margin-bottom:4px;">
+        Contenido HTML (pegá el HTML de tu post o el archivo .html de SpaceHey) *
+      </label>
+      <textarea
+        id="blogHtmlInput"
+        rows="10"
+        required
+        placeholder="<p>Pegá acá el HTML del post o el código de la página guardada de SpaceHey...</p>"
+        style="width:100%; box-sizing:border-box; background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:8px 10px; font-family:inherit; font-size:12.5px; line-height:1.5;"
+      ></textarea>
+      <div style="font-size:11px; color:#9a9ab0; margin-top:4px;">
+        Tip: si pegás el HTML completo de una entrada de SpaceHey, se extrae automáticamente <code>div.content</code> y se limpian etiquetas <code>&lt;style&gt;</code> y <code>&lt;script&gt;</code>.
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <button type="submit" id="blogSubmitBtn" style="background:#3a0712; color:#fff; border:1px solid #ff3b56; padding:7px 14px; cursor:pointer; font-family:inherit; font-weight:bold;">
+        Guardar blog
+      </button>
+      <button type="button" onclick="resetBlogForm()" style="background:#15151f; color:#e4e4ec; border:1px solid #55556b; padding:7px 12px; cursor:pointer; font-family:inherit;">
+        Limpiar / Cancelar edición
+      </button>
+      <span id="blogAdminStatus" style="font-size:12px; color:#38ff7a;"></span>
+    </div>
+  </form>
+
+  <div style="margin-top:18px; border-top:1px dashed #444458; padding-top:12px;">
+    <div style="font-size:13px; font-weight:bold; color:#ff8fa0; margin-bottom:8px;">
+      Entradas guardadas
+    </div>
+    <div id="adminBlogList" style="max-height:320px; overflow-y:auto; display:grid; gap:6px;"></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const BLOG_STORAGE_KEY = 'steinmoon_blogs_v1';
+    const BLOG_SECTIONS = ['Personal', 'Cine y TV', 'Casos Raros', 'Datos sin indexar'];
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function slugifyBlogId(title) {
+      const base = String(title || 'entrada')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return (base || 'entrada') + '-' + Date.now().toString(36);
+    }
+
+    function cleanPastedBlogHtml(rawHtml) {
+      let html = String(rawHtml || '').trim();
+      if (!html) return '';
+
+      if (/<html[\s\S]*<\/html>/i.test(html) || /class=["'][^"']*blog-entry/i.test(html)) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const contentEl = doc.querySelector('.blog-entry .content, div.content');
+        if (contentEl) {
+          html = contentEl.innerHTML;
+        } else if (doc.body) {
+          html = doc.body.innerHTML;
+        }
+      }
+
+      html = html
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<style[\s\S]*?<\/style>/gi, '')
+        .trim();
+
+      return html;
+    }
+
+    function extractExcerptFromHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const text = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      return text.length > 150 ? text.slice(0, 150) + '...' : text;
+    }
+
+    function readStoredBlogs() {
+      try {
+        const raw = localStorage.getItem(BLOG_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeStoredBlogs(list) {
+      localStorage.setItem(BLOG_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function setBlogStatus(msg, isError = false) {
+      const el = document.getElementById('blogAdminStatus');
+      if (!el) return;
+      el.style.color = isError ? '#ff5c72' : '#38ff7a';
+      el.textContent = msg;
+    }
+
+    window.resetBlogForm = function () {
+      document.getElementById('blogEditId').value = '';
+      document.getElementById('blogTitleInput').value = '';
+      document.getElementById('blogCategorySelect').value = BLOG_SECTIONS[0];
+      document.getElementById('blogDateInput').value = '';
+      document.getElementById('blogHtmlInput').value = '';
+      document.getElementById('blogSubmitBtn').textContent = 'Guardar blog';
+      setBlogStatus('');
+    };
+
+    window.saveBlogEntry = function (ev) {
+      ev.preventDefault();
+
+      const editId = document.getElementById('blogEditId').value.trim();
+      const title = document.getElementById('blogTitleInput').value.trim();
+      const category = document.getElementById('blogCategorySelect').value;
+      const date = document.getElementById('blogDateInput').value.trim();
+      const rawHtml = document.getElementById('blogHtmlInput').value;
+
+      if (!title || !rawHtml.trim()) {
+        setBlogStatus('Completá el nombre/título y el HTML.', true);
+        return;
+      }
+
+      const cleanedHtml = cleanPastedBlogHtml(rawHtml);
+      const excerpt = extractExcerptFromHtml(cleanedHtml);
+      const blogs = readStoredBlogs();
+
+      if (editId) {
+        const idx = blogs.findIndex(b => String(b.id) === editId);
+        if (idx !== -1) {
+          blogs[idx] = {
+            ...blogs[idx],
+            title,
+            category,
+            date,
+            excerpt,
+            content: cleanedHtml,
+            isHtml: true
+          };
+          writeStoredBlogs(blogs);
+          renderAdminBlogList();
+          resetBlogForm();
+          setBlogStatus('Entrada actualizada.');
+          return;
+        }
+      }
+
+      const newEntry = {
+        id: slugifyBlogId(title),
+        title,
+        category,
+        date,
+        excerpt,
+        content: cleanedHtml,
+        isHtml: true
+      };
+
+      blogs.unshift(newEntry);
+      writeStoredBlogs(blogs);
+      renderAdminBlogList();
+      resetBlogForm();
+      setBlogStatus('Blog guardado en steinmoon_blogs_v1.');
+    };
+
+    window.editBlogEntry = function (id) {
+      const blogs = readStoredBlogs();
+      const post = blogs.find(b => String(b.id) === String(id));
+      if (!post) return;
+
+      document.getElementById('blogEditId').value = post.id;
+      document.getElementById('blogTitleInput').value = post.title || '';
+      document.getElementById('blogCategorySelect').value = BLOG_SECTIONS.includes(post.category)
+        ? post.category
+        : BLOG_SECTIONS[0];
+      document.getElementById('blogDateInput').value = post.date || '';
+      document.getElementById('blogHtmlInput').value = post.content || '';
+      document.getElementById('blogSubmitBtn').textContent = 'Actualizar blog';
+      setBlogStatus('Editando entrada seleccionada...');
+      document.getElementById('caja-blogs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.deleteBlogEntry = function (id) {
+      const blogs = readStoredBlogs();
+      const post = blogs.find(b => String(b.id) === String(id));
+      if (!post) return;
+      if (!confirm('¿Borrar "' + (post.title || 'esta entrada') + '"?')) return;
+
+      const filtered = blogs.filter(b => String(b.id) !== String(id));
+      writeStoredBlogs(filtered);
+      renderAdminBlogList();
+      if (document.getElementById('blogEditId').value === String(id)) {
+        resetBlogForm();
+      }
+      setBlogStatus('Entrada borrada.');
+    };
+
+    function renderAdminBlogList() {
+      const blogs = readStoredBlogs();
+      const countEl = document.getElementById('adminBlogCount');
+      const listEl = document.getElementById('adminBlogList');
+      if (countEl) countEl.textContent = blogs.length + (blogs.length === 1 ? ' entrada' : ' entradas');
+      if (!listEl) return;
+
+      if (!blogs.length) {
+        listEl.innerHTML = '<div style="font-size:12px; color:#9a9ab0; padding:8px; border:1px dotted #333;">Todavía no hay blogs guardados.</div>';
+        return;
+      }
+
+      listEl.innerHTML = blogs.map((b, i) => `
+        <div style="background:#12121a; border:1px solid #2d2d3d; padding:7px 9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:12.5px; font-weight:bold; color:#fff;">${i + 1}. ${escHtml(b.title || 'Sin título')}</div>
+            <div style="font-size:11px; color:#9a9ab0;">[${escHtml(b.category || 'Personal')}]${b.date ? ' — ' + escHtml(b.date) : ''}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" onclick="editBlogEntry('${escHtml(b.id)}')" style="background:#191926; color:#e4e4ec; border:1px solid #55556b; padding:4px 8px; font-size:11.5px; cursor:pointer; font-family:inherit;">
+              Editar
+            </button>
+            <button type="button" onclick="deleteBlogEntry('${escHtml(b.id)}')" style="background:#26080e; color:#ff8fa0; border:1px solid #8a1c2e; padding:4px 8px; font-size:11.5px; cursor:pointer; font-family:inherit;">
+              Borrar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAdminBlogList);
+  })();
+</script>
+</body>
+</html>

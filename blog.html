@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The-Wired//Steinmoon — Archivo de Blogs</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body {
+      background-color: #07070a;
+      color: #e4e4ec;
+      font-family: "Courier New", Courier, monospace;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      background: #120508;
+      border: 1px dashed #b3001b;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-bar a {
+      color: #ff5c72;
+      text-decoration: none;
+    }
+
+    .top-bar a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      color: #ffffff;
+    }
+
+    .sub {
+      color: #9a9ab0;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .sidebar {
+      flex: 1 1 280px;
+      max-width: 340px;
+      background: #0d0d13;
+      border: 1px solid #38384a;
+      padding: 12px;
+    }
+
+    .reader {
+      flex: 2 1 480px;
+      min-width: 0;
+      background: #0d0d13;
+      border: 1px solid #38384a;
+      padding: 16px;
+      min-height: 360px;
+    }
+
+    .panel-title {
+      background: #2b060e;
+      border-bottom: 1px solid #b3001b;
+      padding: 6px 10px;
+      margin: -12px -12px 12px -12px;
+      font-weight: bold;
+      font-size: 14px;
+      color: #ff8fa0;
+    }
+
+    .reader-top {
+      background: #2b060e;
+      border-bottom: 1px solid #b3001b;
+      padding: 6px 10px;
+      margin: -16px -16px 16px -16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+      font-size: 13px;
+      color: #ff8fa0;
+    }
+
+    #readerCounter {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reader-nav {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reader-nav button {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    input[type="text"],
+    button {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      background: #15151f;
+      color: #e4e4ec;
+      border: 1px solid #55556b;
+      padding: 6px 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 8px;
+    }
+
+    .cat-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-btn {
+      padding: 6px 6px;
+      font-size: 12px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-btn.active {
+      background: #470714;
+      border-color: #ff3b56;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #380711;
+      border-color: #ff3b56;
+      color: #ffffff;
+    }
+
+    .post-list {
+      list-style: none;
+      margin: 8px 0 0 0;
+      padding: 0;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .post-item {
+      border-bottom: 1px dotted #2d2d3b;
+      padding: 7px 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .post-item:hover {
+      background: #19090e;
+      color: #ffffff;
+    }
+
+    .post-item.active {
+      background: #3a0712;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .post-meta-small {
+      display: block;
+      font-size: 11px;
+      color: #9a9ab0;
+      margin-top: 2px;
+    }
+
+    .article-header {
+      border-bottom: 1px dashed #66667d;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .article-title {
+      margin: 6px 0 4px 0;
+      font-size: 20px;
+      color: #ffffff;
+    }
+
+    .article-meta {
+      font-size: 12px;
+      color: #a4a4ba;
+    }
+
+    .article-body {
+      font-size: 14px;
+      color: #dcdce6;
+      overflow-wrap: break-word;
+    }
+
+    .article-body img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 12px auto;
+      border: 1px solid #555;
+    }
+
+    .article-body a {
+      color: #ff6b81;
+    }
+
+    .status-box {
+      background: #12121a;
+      border: 1px dotted #55556b;
+      padding: 10px;
+      font-size: 12px;
+      color: #b8b8cc;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .sidebar {
+        max-width: 100%;
+      }
+      .reader-top {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <strong>The Wired // Steinmoon</strong>
+      </div>
+      <div>
+        <a href="Index.html">Inicio</a>
+      </div>
+    </div>
+
+    <div class="status-box">
+      <h1>Lista de Blogs</h1>
+      <p class="sub">
+        Entradas en vista: <strong id="totalCount">0</strong> —
+        Elegí una sección en la caja lateral y tocá una entrada para abrirla.
+      </p>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="panel-title">Secciones</div>
+
+        <div class="cat-list" id="categoryButtons">
+          <button type="button" class="cat-btn active" data-cat="Personal" onclick="selectCategory('Personal')">Personal</button>
+          <button type="button" class="cat-btn" data-cat="Cine y TV" onclick="selectCategory('Cine y TV')">Cine y TV</button>
+          <button type="button" class="cat-btn" data-cat="Casos Raros" onclick="selectCategory('Casos Raros')">Casos Raros</button>
+          <button type="button" class="cat-btn" data-cat="Datos sin indexar" onclick="selectCategory('Datos sin indexar')">Datos sin indexar</button>
+        </div>
+
+        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Buscar en esta sección..." />
+
+        <ul id="postList" class="post-list"></ul>
+      </aside>
+
+      <section class="reader">
+        <div class="reader-top">
+          <span id="readerCounter">Sin entrada seleccionada</span>
+          <div class="reader-nav">
+            <!-- Posterior a la izquierda (más reciente / sube número: índice - 1), Anterior a la derecha (más antiguo / baja número: índice + 1) -->
+            <button type="button" onclick="stepPost(-1)">&lt;&lt; Posterior</button>
+            <button type="button" onclick="stepPost(1)">Anterior &gt;&gt;</button>
+          </div>
+        </div>
+
+        <div id="readerContent">
+          <p class="sub">Seleccioná una entrada de la lista para leer su contenido.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'steinmoon_blogs_v1';
+
+    const CATEGORIES = [
+      'Personal',
+      'Cine y TV',
+      'Casos Raros',
+      'Datos sin indexar'
+    ];
+
+    let posts = [];
+    let visiblePosts = [];
+    let currentId = null;
+    let activeCategory = 'Personal';
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeCategory(rawCat, index) {
+      const c = String(rawCat || '').trim().toLowerCase();
+      if (c === 'personal' || c.includes('diario') || c.includes('vida') || c.includes('bitácora') || c.includes('bitacora')) {
+        return 'Personal';
+      }
+      if (c === 'cine y tv' || c.includes('cine') || c.includes('tv') || c.includes('serie') || c.includes('film') || c.includes('película') || c.includes('pelicula')) {
+        return 'Cine y TV';
+      }
+      if (c === 'casos raros' || c.includes('raro') || c.includes('misterio') || c.includes('ártico') || c.includes('artico') || c.includes('mapa') || c.includes('historia')) {
+        return 'Casos Raros';
+      }
+      if (c === 'datos sin indexar' || c.includes('sin indexar') || c.includes('sin anexar') || c.includes('archivo') || c.includes('nota') || c.includes('fragmento') || c.includes('ensayo')) {
+        return 'Datos sin indexar';
+      }
+      return CATEGORIES[index % CATEGORIES.length];
+    }
+
+    function normalizePosts(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      let baseList = rawList.slice();
+      if (baseList.length > 1) {
+        const mFirst = String(baseList[0].id || '').match(/-([0-9a-z]+)$/i);
+        const mLast = String(baseList[baseList.length - 1].id || '').match(/-([0-9a-z]+)$/i);
+        if (mFirst && mLast) {
+          const tFirst = parseInt(mFirst[1], 36);
+          const tLast = parseInt(mLast[1], 36);
+          if (!Number.isNaN(tFirst) && !Number.isNaN(tLast) && tFirst > tLast) {
+            baseList.reverse();
+          }
+        }
+      }
+
+      const sectionCounters = {};
+      const numbered = baseList.map((item, idx) => {
+        const cat = normalizeCategory(item.category, idx);
+        sectionCounters[cat] = (sectionCounters[cat] || 0) + 1;
+        return {
+          id: String(item.id || ('post-' + (idx + 1))),
+          sectionNumber: sectionCounters[cat],
+          title: String(item.title || ('Entrada ' + (idx + 1))),
+          date: String(item.date || ''),
+          category: cat,
+          excerpt: String(item.excerpt || ''),
+          content: String(item.content || ''),
+          isHtml: item.isHtml !== undefined ? Boolean(item.isHtml) : /<[a-z][\s\S]*>/i.test(String(item.content || ''))
+        };
+      });
+
+      return numbered.reverse();
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('#categoryButtons .cat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+      });
+      applyFilters();
+      if (visiblePosts.length) {
+        openPost(visiblePosts[0].id);
+      } else {
+        currentId = null;
+        document.getElementById('readerCounter').textContent = 'Sin entradas en esta sección';
+        document.getElementById('readerContent').innerHTML = '<p class="sub">No hay entradas guardadas en esta sección.</p>';
+      }
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      visiblePosts = posts.filter(p => {
+        const okCat = p.category === activeCategory;
+        const blob = (p.title + ' ' + p.date + ' ' + p.category + ' ' + p.excerpt + ' ' + p.content).toLowerCase();
+        const okQ = !q || blob.includes(q);
+        return okCat && okQ;
+      });
+
+      document.getElementById('totalCount').textContent = String(visiblePosts.length);
+      renderList();
+    }
+
+    function renderList() {
+      const ul = document.getElementById('postList');
+      ul.innerHTML = '';
+
+      if (!visiblePosts.length) {
+        ul.innerHTML = '<li class="post-item">No hay entradas en esta sección.</li>';
+        return;
+      }
+
+      visiblePosts.forEach((p) => {
+        const li = document.createElement('li');
+        li.className = 'post-item' + (p.id === currentId ? ' active' : '');
+        li.onclick = () => openPost(p.id);
+        li.innerHTML = `
+          <div>${p.sectionNumber}. ${esc(p.title)}</div>
+          <span class="post-meta-small">${esc(p.category)} — ${esc(p.date)}</span>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderBody(post) {
+      if (post.isHtml) {
+        return post.content.replace(/<style[\s\S]*?<\/style>/gi, '');
+      }
+      return esc(post.content)
+        .split(/\n\s*\n/)
+        .map(par => `<p>${par.replace(/\n/g, '<br>')}</p>`)
+        .join('');
+    }
+
+    function openPost(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      currentId = post.id;
+
+      const idxInCat = visiblePosts.findIndex(p => p.id === id);
+      const posText = idxInCat >= 0
+        ? `#${post.sectionNumber} en ${post.category} (${idxInCat + 1} de ${visiblePosts.length} en vista)`
+        : `#${post.sectionNumber} en ${post.category}`;
+      document.getElementById('readerCounter').textContent = `Entrada ${posText}`;
+
+      document.getElementById('readerContent').innerHTML = `
+        <div class="article-header">
+          <div class="article-meta">
+            N.° en sección: <strong>${post.sectionNumber}</strong> | Sección: <strong>${esc(post.category)}</strong> | Fecha: <strong>${esc(post.date || 'Sin fecha')}</strong>
+          </div>
+          <h2 class="article-title">${post.sectionNumber}. ${esc(post.title)}</h2>
+        </div>
+        <div class="article-body">
+          ${renderBody(post)}
+        </div>
+      `;
+
+      renderList();
+    }
+
+    function stepPost(delta) {
+      if (!visiblePosts.length) return;
+      const idx = visiblePosts.findIndex(p => p.id === currentId);
+      const nextIdx = idx === -1
+        ? 0
+        : (idx + delta + visiblePosts.length) % visiblePosts.length;
+      openPost(visiblePosts[nextIdx].id);
+      document.querySelector('.reader').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function init() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          posts = normalizePosts(JSON.parse(saved));
+        }
+      } catch (e) {
+        posts = [];
+      }
+
+      if (!posts.length) {
+        fetch('blogs_import.json')
+          .then(r => r.ok ? r.json() : [])
+          .then(data => {
+            posts = normalizePosts(data);
+            if (posts.length) {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); } catch (e) {}
+            }
+            applyFilters();
+            if (visiblePosts.length) openPost(visiblePosts[0].id);
+          })
+          .catch(() => {
+            applyFilters();
+          });
+      } else {
+        applyFilters();
+        if (visiblePosts.length) openPost(visiblePosts[0].id);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
